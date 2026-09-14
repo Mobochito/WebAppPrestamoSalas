@@ -1,0 +1,28 @@
+﻿@model WebAppPrestamoSalas.Models.TipoPlazoModel;
+@{
+    ViewBag.Title = "Editar Tipo de plazo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="card">
+    <div class="card-header">
+        Editar Usuario
+    </div>
+    <div class="card-body">
+        <form asp-action="Editar" asp-controller="TipoPlazo" method="post">
+            <input asp-for="Id" type="hidden" class="form-control">
+            <div class="mb-3">
+                <label class="form-label">Nombres y Apellidos</label>
+                <input asp-for="Nombre" type="text" class="form-control">
+                <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Dias</label>
+                <input asp-for="CantidadDias" type="number" class="form-control">
+                <span asp-validation-for="CantidadDias" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <a asp-action="Listar" asp-controller="TipoPlazo" class="btn btn-warning">Volver a la Lista</a>
+        </form>
+    </div>
+</div>

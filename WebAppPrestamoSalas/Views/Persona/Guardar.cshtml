@@ -1,0 +1,22 @@
+﻿@model WebAppPrestamoSalas.Models.PersonaModel;
+@{
+    ViewBag.Title = "Guardar Persona";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="card">
+    <div class="card-header">
+        Crear Persona
+    </div>
+    <div class="card-body">
+        <form asp-action="Guardar" asp-controller="Persona" method="post">
+            <div class="mb-3">
+                <label class="form-label">Nombres y Apellidos</label>
+                <input asp-for="Nombre" type="text" class="form-control">
+                <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <a asp-action="Listar" asp-controller="Persona" class="btn btn-warning">Volver a la Lista</a>
+        </form>
+    </div>
+</div>

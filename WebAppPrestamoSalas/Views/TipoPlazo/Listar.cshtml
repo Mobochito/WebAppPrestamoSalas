@@ -1,0 +1,82 @@
+﻿@model List<WebAppPrestamoSalas.Models.TipoPlazoModel>;
+@{
+    ViewBag.Title = "Listar Tipo de plazo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="card">
+   
+    <div class="card-header">
+        <span class="fw-bold">📋 Listar Tipo de plazo</span>
+        <span class="badge bg-success ms-2">@Model.Count() registros</span>
+    </div>
+    <div class="card-body">
+        @* <a asp-action="Guardar" asp-controller="TipoPlazo" class="btn btn-success">Crear nuevo</a> *@
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+            <a asp-action="Guardar" asp-controller="TipoPlazo" class="btn btn-success">
+                <span class="nav-icon">➕</span> Crear nuevo
+            </a>
+
+            <!-- Input para buscar -->
+            <div class="col-12 col-sm-6 col-md-4">
+                <input type="text" id="txtBuscar" class="form-control form-control-sm" placeholder="🔍 Buscar en esta tabla..." />
+            </div>
+        </div>
+
+        <div class="table-responsive-wrapper">
+            <table class="table table-bordered table-striped tabla-paginada"
+               data-filas-por-pagina="5"
+               data-contenedor-paginacion="paginadorTipoPlazo"
+               data-etiqueta-info="infoTipoPlazo">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Nombre</th>
+                    <th>Dias</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var modelo in Model)
+                {
+                    <tr>
+                        <td>@modelo.Id</td>
+                        <td>@modelo.Nombre</td>
+                        <td>@modelo.CantidadDias</td>
+                        @* <td>
+                            <a asp-action="Editar" asp-controller="TipoPlazo" asp-route-id="@modelo.Id" class="btn btn-primary">Editar</a>
+                            <a asp-action="Eliminar" asp-controller="TipoPlazo" asp-route-id="@modelo.Id" class="btn btn-danger">Eliminar</a>
+                        </td> *@
+                            <td class="text-center">
+                                <div class="d-flex flex-wrap gap-1 justify-content-center">
+                                    <a asp-action="Editar" asp-controller="TipoPlazo" asp-route-id="@modelo.Id"
+                                       class="btn btn-sm btn-primary">
+                                        <span class="nav-icon">✏️</span> Editar
+                                    </a>
+                                    <a asp-action="Eliminar" asp-controller="TipoPlazo" asp-route-id="@modelo.Id"
+                                       class="btn btn-sm btn-danger">
+                                        <span class="nav-icon">🗑️</span> Eliminar
+                                    </a>
+                                </div>
+                            </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        </div>
+        <!-- Botonera exclusiva de Persona -->
+       @*  <div class="d-flex justify-content-between align-items-center">
+            <div class="text-muted" id="infoTipoPlazo"></div>
+            <nav><ul class="pagination" id="paginadorTipoPlazo"></ul></nav>
+        </div> *@
+
+        <!-- Paginación -->
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3">
+            <div class="text-muted small" id="infoTipoPlazo">
+                Mostrando 0 - 0 de 0 registros
+            </div>
+            <nav>
+                <ul class="pagination pagination-sm justify-content-center" id="paginadorTipoPlazo"></ul>
+            </nav>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,882 @@
+﻿@using System.Globalization
+@* @model List<WebAppPrestamoSalas.Models.CobroViewModel>;
+@{
+    ViewBag.Title = "Cobros Pendientes";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card">
+    <div class="card-header">
+        <span class="fw-bold">📋 Cobros Pendientes</span>
+        <span class="badge bg-success ms-2">@Model.Count() registros</span>
+    </div>
+   
+    <div class="card-body">
+
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+            <!-- Filtro por Fecha de Corte -->
+          
+            <form method="get" asp-action="ListarPorCobrar" class="d-flex align-items-center gap-2">
+                <label for="fechaCorte" class="form-label mb-0 fw-bold text-nowrap">Fecha Corte:</label>
+                <input type="date" id="fechaCorte" name="fechaCorte" class="form-control form-control-sm" value="@ViewBag.FechaCorte" />
+                <button type="submit" class="btn btn-sm btn-outline-success fw-semibold px-3 d-inline-flex align-items-center gap-1 shadow-sm">
+                    <i class="bi bi-funnel-fill"></i> Filtrar
+                </button>
+            </form>
+
+            <!-- Input para buscar en la tabla -->
+            <div class="col-12 col-sm-6 col-md-4">
+                <input type="text" id="txtBuscar" class="form-control form-control-sm" placeholder="🔍 Buscar en esta tabla..." />
+            </div>
+        </div>
+
+        <div class="table-responsive-wrapper">
+            <table class="table table-bordered table-striped tabla-paginada"
+                   data-filas-por-pagina="5"
+                   data-contenedor-paginacion="paginadorCobro"
+                   data-etiqueta-info="infoCobro"
+                   data-buscador-input="txtBuscar">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Prestatario</th>
+                        <th>Datos del Préstamo</th>
+                        <th class="text-center">Cuota</th>
+                        <th class="text-end">Monto Cuota</th>
+                        <th class="text-center">Estado</th>
+                        <th class="text-center">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var modelo in Model)
+                    {
+                        <tr>
+                            <td>@modelo.Fecha.ToString("dd/MM/yyyy")</td>
+                            <td class="fw-bold">@modelo.Prestatario</td>
+                            <td>@modelo.DatosPrestamo</td>
+                            <td class="text-center">
+                                <span class="badge bg-secondary">@modelo.CuotaPrestamo</span>
+                            </td>
+                            <td class="text-end fw-bold text-success">
+                                @modelo.MontoCuota.ToString("N2")
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-warning text-dark">@modelo.Estado</span>
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex flex-wrap gap-1 justify-content-center">
+                                    <a asp-action="Guardar" asp-controller="Cobro"
+                                       asp-route-idSolicitudCab="@modelo.IdSolicitudCab"
+                                       asp-route-idSolicitudDet="@modelo.IdSolicitudDet"
+                                       class="btn btn-sm btn-success">
+                                        <span class="nav-icon">💵</span> Cobrar
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginación -->
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3">
+            <div class="text-muted small" id="infoCobro">
+                Mostrando 0 - 0 de 0 registros
+            </div>
+            <nav>
+                <ul class="pagination pagination-sm justify-content-center" id="paginadorCobro"></ul>
+            </nav>
+        </div>
+
+    </div>
+</div> *@
+
+
+
+@model List<WebAppPrestamoSalas.Models.ListaCobroViewModel>;
+@{
+    ViewBag.Title = "Valores por Cobrar";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .btn-whatsapp {
+        background-color: #25D366;
+        color: #ffffff;
+        border: none;
+    }
+
+    .btn-telegram {
+        background-color: #229ED9;
+        color: #ffffff;
+        border: none;
+    }
+</style>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <span class="fw-bold">📋 Valores por Cobrar</span>
+            <span class="badge bg-success ms-2">@Model.Count() registros</span>
+        </div>
+        <!-- Botones de Exportación -->
+        <div class="d-flex gap-2">
+            <button type="button" onclick="exportarExcel()" class="btn btn-sm btn-outline-success fw-semibold shadow-sm">
+                <i class="bi bi-file-earmark-excel-fill me-1"></i> Excel
+            </button>
+            <button type="button" onclick="exportarPDF()" class="btn btn-sm btn-outline-danger fw-semibold shadow-sm">
+                <i class="bi bi-file-earmark-pdf-fill me-1"></i> PDF
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+            <!-- Filtro por Fecha de Corte -->
+            <form method="get" asp-action="ListarPorCobrar" class="d-flex align-items-center gap-2">
+                <label for="fechaCorte" class="form-label mb-0 fw-bold text-nowrap">Fecha Corte:</label>
+                <input type="date" id="fechaCorte" name="fechaCorte" class="form-control form-control-sm" value="@ViewBag.FechaCorte" />
+                <button type="submit" class="btn btn-sm btn-outline-success fw-semibold px-3 d-inline-flex align-items-center gap-1 shadow-sm">
+                    <i class="bi bi-funnel-fill"></i> Filtrar
+                </button>
+            </form>
+
+            <!-- Input para buscar en la tabla -->
+            <div class="col-12 col-sm-6 col-md-4">
+                <input type="text" id="txtBuscar" class="form-control form-control-sm" placeholder="🔍 Buscar en esta tabla..." />
+            </div>
+        </div>
+
+       
+        <!-- Botón que activa el Modal -->
+     @*    <button type="button" class="btn btn-success mb-3 fw-bold" data-bs-toggle="modal" data-bs-target="#modalWhatsApp">
+            <i class="bi bi-whatsapp"></i> Enviar Tabla por WhatsApp
+        </button> *@
+
+  @*        <button type="button"
+                class="btn btn-success btn-sm px-3 py-1 rounded-pill shadow-sm d-inline-flex align-items-center gap-1 fw-semibold mb-3 border-0"
+                data-bs-toggle="modal"
+                data-bs-target="#modalWhatsApp">
+            <i class="bi bi-whatsapp"></i>
+            <span>Enviar por WhatsApp</span>
+        </button> *@
+
+        <button type="button"
+                class="btn btn-success btn-sm px-3 py-1 rounded-pill shadow-sm d-inline-flex align-items-center gap-2 fw-semibold mb-3 border-0"
+                data-bs-toggle="modal"
+                data-bs-target="#modalWhatsApp">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-whatsapp" viewBox="0 0 16 16">
+                <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.57 6.57 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73.0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.17-.478 1.338-.94.166-.462.166-.856.116-.94-.05-.083-.182-.133-.38-.232" />
+            </svg>
+            <span>Enviar por WhatsApp</span>
+        </button>
+
+        <button type="button"
+                class="btn btn-telegram btn-sm px-3 py-1 rounded-pill shadow-sm d-inline-flex align-items-center gap-2 fw-semibold mb-3"
+                onclick="enviarTablaPorTelegram()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-telegram" viewBox="0 0 16 16">
+                <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.287 5.906q-1.168.486-4.666 2.01-.567.225-.595.442c-.03.243.275.339.69.47l.175.055c.408.133.958.288 1.243.294q.323.007.899-.25 1.705-.729 2.502-1.077c.4-.176.57-.27.636-.27.065 0 .1.012.067.08-.035.07-.367.382-.878.857L8.03 9.29c-.276.257-.456.425-.522.483-.135.118-.266.216-.403.32-.4.303-.5.418-.218.775.226.286.742.667 1.25 1.01.52.35 1.01.68 1.341.895.342.222.628.324.877.324.322 0 .5-.19.658-.621.365-1.002 1.013-4.707 1.155-5.992a1.8 1.8 0 0 0-.012-.34.34.34 0 0 0-.107-.228.4.4 0 0 0-.253-.083c-.12 0-.298.037-.432.09Z" />
+            </svg>
+            <span>Enviar por Telegram</span>
+        </button>
+
+
+        <!-- Modal para solicitar el teléfono -->
+        <div class="modal fade" id="modalWhatsApp" tabindex="-1" aria-labelledby="modalWhatsAppLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-success text-white">
+                        <h5 class="modal-title fw-bold" id="modalWhatsAppLabel">📲 Enviar Reporte por WhatsApp</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="txtTelefonoWhatsApp" class="form-label fw-bold">Número de Teléfono / WhatsApp</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                                <input type="tel" class="form-control" id="txtTelefonoWhatsApp" placeholder="Ejemplo: 593999999999" autocomplete="off">
+                            </div>
+                            <small class="form-text text-muted">Asegúrese de incluir el código de país sin el signo (+).</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+
+                        <!-- Nuevo: enviar solo filas seleccionadas -->
+                        <button type="button" class="btn btn-outline-success fw-bold" onclick="confirmarEnvioWhatsAppSeleccionadas()">
+                            <i class="bi bi-send"></i> Enviar Seleccionadas
+                        </button>
+
+                       @*  <!-- Botón original (no modificado) -->
+                        <button type="button" class="btn btn-success fw-bold" onclick="confirmarEnvioWhatsApp()">
+                            <i class="bi bi-send"></i> Enviar
+                        </button> *@
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="table-responsive-wrapper">
+            <table id="tblCobros" class="table table-bordered table-striped tabla-paginada"
+                   data-filas-por-pagina="6"
+                   data-contenedor-paginacion="paginadorCobro"
+                   data-etiqueta-info="infoCobro"
+                   data-buscador-input="txtBuscar">
+                <thead>
+                    <tr>
+                        <th class="text-center" style="width:40px;">
+                            <input type="checkbox" id="chkSelectAllWs" title="Seleccionar todo" />
+                        </th>
+                        <th>Fecha</th>
+                        <th>Prestatario</th>
+                        <th>Datos del Préstamo</th>
+                        <th class="text-center">Cuota</th>
+                        <th class="text-end">Monto Cobrar</th>
+                        
+                        <th class="text-end">Dias Mora</th>
+                        <th class="text-end">Monto Cuota</th>
+                        <th class="text-end">Monto Mora</th>
+                        
+                        <th class="text-center">Estado</th>
+                        <th class="text-center">Acción</th>
+                        <th class="text-center">Incluir Obs.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var modelo in Model)
+                    {
+                        <tr>
+                            <td class="text-center">
+                                <input type="checkbox" class="chk-ws" />
+                            </td>
+                            <td>@modelo.Fecha.ToString("dd/MM/yyyy")</td>
+                            <td class="fw-bold">@modelo.Prestatario</td>
+                            <td>@modelo.DatosPrestamo</td>
+                            
+                            <td class="text-center">
+                                <span class="badge bg-secondary">@modelo.CuotaPrestamo</span>
+                            </td>
+                           
+                            
+                            <td class="text-center">
+                               
+                                 @if (modelo.DiasPorMora > 2)
+                                {
+                                    <span class="badge bg-danger text-white"> @modelo.MontoPorCobrar.ToString("C2", CultureInfo.CreateSpecificCulture("en-US"))</span>
+                                   
+                                }
+                                else
+                                {
+                                    @modelo.MontoPorCobrar.ToString("C2", CultureInfo.CreateSpecificCulture("en-US"))
+                                    
+                                }    
+                            </td>
+
+
+
+                             <td class="text-end fw-bold text-success">
+                                @modelo.DiasPorMora.ToString()
+                            </td>
+                          
+
+                            <td class="text-end fw-bold text-success">
+                             @*    @if (modelo.bstLiquidar)
+                                {
+                                    <span class="badge bg-danger text-white">@modelo.MontoCuota.ToString("C2", CultureInfo.CreateSpecificCulture("en-US"))</span>
+                                    
+                                }
+                                else
+                                {
+                                    @modelo.MontoCuota.ToString("C2", CultureInfo.CreateSpecificCulture("en-US"));
+                                } *@
+                                @modelo.MontoCuota.ToString("C2", CultureInfo.CreateSpecificCulture("en-US"))
+                                
+                            </td>
+                           
+                             <td class="text-center">
+                                @modelo.MontoPorMora.ToString("C2", CultureInfo.CreateSpecificCulture("en-US"))
+                            </td>
+                            <td class="text-center">
+                                @if (modelo.DiasPorMora > 0)
+                                {
+                                    <span class="badge bg-danger text-white">@modelo.Estado</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">@modelo.Estado</span>
+                                }                                
+                            </td>
+                            
+                            <td class="text-center">
+                                <div class="d-flex flex-wrap gap-1 justify-content-center">
+                                    <a asp-action="BuscarCuotaPorCobrar" asp-controller="Cobro"
+                                       asp-route-id="@modelo.IdSolicitudDet"
+                                       class="btn btn-sm btn-success">
+                                        <span class="nav-icon">💵</span> Cobrar
+                                    </a>
+                                </div>
+                            </td>
+
+                            <td class="text-center">
+                                <input type="checkbox" class="chk-select" />
+                                <input type="hidden" class="obs-hidden" value="@modelo.Observacion" />
+                                <input type="hidden" class="idSolicitudCab-hidden" value="@modelo.IdSolicitudCab" />
+                                <input type="hidden" class="fechaSolicitudCab-hidden" value="@modelo.FechaPrestamo" />
+
+                            </td>
+                           
+                           
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginación -->
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3">
+            <div class="text-muted small" id="infoCobro">
+                Mostrando 0 - 0 de 0 registros
+            </div>
+            <nav>
+                <ul class="pagination pagination-sm justify-content-center" id="paginadorCobro"></ul>
+            </nav>
+        </div>
+
+    </div>
+</div>
+
+
+<div class="modal fade" id="modalObservacion" tabindex="-1" aria-labelledby="modalObservacionLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-secondary text-white">
+                <h5 class="modal-title" id="modalObservacionLabel">Observación</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <textarea id="txtModalObservacion" class="form-control" rows="6"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnCancelarObservacion" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" id="btnGuardarObservacion" class="btn btn-success">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <!-- Librerías CDN para Exportación -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+    <script>
+        function exportarExcel() {
+            const tablaOriginal = document.getElementById("tblCobros");
+            const clonTabla = tablaOriginal.cloneNode(true);
+
+            // Eliminar la columna de 'Acciones' del archivo exportado
+            clonTabla.querySelectorAll('.col-accion').forEach(e => e.remove());
+
+            const libro = XLSX.utils.table_to_book(clonTabla, { sheet: "Cobros Pendientes" });
+            const fechaCorte = document.getElementById("fechaCorte").value || "reporte";
+            XLSX.writeFile(libro, `Cobros_Pendientes_${fechaCorte}.xlsx`);
+        }
+
+        function exportarPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'pt', 'a4');
+
+            const fechaCorte = document.getElementById("fechaCorte").value || "";
+
+            // Título del PDF
+            doc.setFontSize(16);
+            doc.setTextColor(25, 135, 84);
+            doc.text("Reporte de Cobros Pendientes", 40, 40);
+
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text(`Fecha Corte: ${fechaCorte}`, 40, 55);
+
+            // Extraer cabeceras e hileras omitiendo la última columna (Acciones)
+            const headers = [];
+            document.querySelectorAll("#tblCobros thead th:not(.col-accion)").forEach(th => {
+                headers.push(th.innerText.trim());
+            });
+
+            const rows = [];
+            document.querySelectorAll("#tblCobros tbody tr").forEach(tr => {
+                const row = [];
+                tr.querySelectorAll("td:not(.col-accion)").forEach(td => {
+                    row.push(td.innerText.trim());
+                });
+                if (row.length > 0) rows.push(row);
+            });
+
+            doc.autoTable({
+                head: [headers],
+                body: rows,
+                startY: 70,
+                theme: 'striped',
+                headStyles: { fillColor: [25, 135, 84] },
+                styles: { fontSize: 6 }
+            });
+
+            doc.save(`Cobros_Pendientes_${fechaCorte}.pdf`);
+        }
+
+
+        function formatFechaParaMensaje(fechaTexto) {
+            if (!fechaTexto) return fechaTexto;
+            const t = fechaTexto.trim();
+
+            // Intentar formato dd/MM/yyyy o d/M/yyyy
+            const partes = t.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+            const meses = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sept','Oct','Nov','Dec'];
+            if (partes) {
+                const d = String(partes[1]).padStart(2, '0');
+                const mIndex = Math.max(0, Math.min(11, parseInt(partes[2], 10) - 1));
+                const y = partes[3].length === 2 ? ('20' + partes[3]) : partes[3];
+                return `${d} ${meses[mIndex]} ${y}`;
+            }
+
+            // Intentar crear Date directamente (soporta formatos ISO/long)
+            const dt = new Date(t);
+            if (!isNaN(dt)) {
+                const d = String(dt.getDate()).padStart(2, '0');
+                return `${d} ${meses[dt.getMonth()]} ${dt.getFullYear()}`;
+            }
+
+            // Si no se pudo parsear, devolver el texto original
+            return fechaTexto;
+        }
+
+
+        function enviarTablaPorWhatsApp(numeroTelefono, nombreCliente = "") {
+            if (!numeroTelefono) {
+                alert("Por favor, ingrese un número de teléfono válido.");
+                return;
+            }
+
+            let telefonoLimpio = numeroTelefono.toString().replace(/\D/g, '');
+
+            let mensaje = `👋 *REPORTE DE VALORES POR COBRAR*\n`;
+            if (nombreCliente) {
+                mensaje += `👤 *Prestatario:* ${nombreCliente}\n`;
+            }
+            mensaje += `-----------------------------------\n\n`;
+
+            const filas = document.querySelectorAll("#tblCobros tbody tr");
+
+            if (filas.length === 0) {
+                alert("No hay registros en la tabla para enviar.");
+                return;
+            }
+
+            let totalMonto = 0;
+            let contador = 0;
+
+            filas.forEach((fila) => {
+                const celdas = fila.querySelectorAll("td");
+                const chk = fila.querySelector('.chk-select');
+                const observacion = fila.querySelector('.obs-hidden');
+
+                if (celdas.length >= 7) {
+                    const fechaRaw = celdas[0].innerText.trim();
+                    const fecha = formatFechaParaMensaje(fechaRaw);
+                    const prestatario = celdas[1].innerText.trim();
+                    const datosPrestamo = celdas[2].innerText.trim();
+                    const cuota = celdas[3].innerText.trim();
+                    const montoTexto = celdas[6].innerText.trim();
+                    const diasMora = celdas[5].innerText.trim();
+                    const montoMoraTexto = celdas[7].innerText.trim();
+                    const montoCobrarTexto = celdas[4].innerText.trim();
+                    const estado = celdas[8].innerText.trim();
+                    const fechaSolicitudCabRaw = fila.querySelector('.fechaSolicitudCab-hidden').value ;
+                    const fechaSolicitudCab = formatFechaParaMensaje(fechaSolicitudCabRaw);
+
+
+                    contador++;
+                    mensaje += `📌 *Registro #${contador}*\n`;
+                    mensaje += `👤 *Prestatario:* ${prestatario}\n`;
+                    mensaje += `🗓️ *Fecha Cobro:* ${fecha}\n`;
+                    mensaje += `📋 *Préstamo:* ${datosPrestamo}\n`;
+                    mensaje += `🗓️ *Fecha Préstamo:* ${fechaSolicitudCab}\n`;
+                    mensaje += `🔢 *Cuota:* ${cuota}\n`;
+
+                    if (parseInt(diasMora) > 0) {
+                        mensaje += `💵 *Monto Cuota:* ${montoTexto}\n`;
+                        mensaje += `⚠️ *Días Mora:* ${diasMora}\n`;
+                        mensaje += `💵 *Monto Por Mora:* ${montoMoraTexto}\n`;
+                        mensaje += `💵 *Monto Por Cobrar:* ${montoCobrarTexto}\n`;
+                    } else {
+                        mensaje += `💵 *Monto Por Cobrar:* ${montoTexto}\n`;
+                    }
+
+                    mensaje += `🏷️ *Estado:* ${estado}\n`;
+
+                    if (chk && chk.checked) {
+                        if (observacion && observacion.value) {
+                            mensaje += ` *Observación:* ${observacion.value}\n`;
+                        }
+                    }
+
+                    mensaje += `-----------------------------------\n`;
+                }
+            });
+
+            mensaje += `\n📌 *Total de registros:* ${contador}\n`;
+            mensaje += `Por favor, realizar la gestión correspondiente.`;
+
+            const url = `https://api.whatsapp.com/send?phone=${telefonoLimpio}&text=${encodeURIComponent(mensaje)}`;
+            window.open(url, '_blank');
+        }
+
+
+        function confirmarEnvioWhatsApp() {
+            const inputTelefono = document.getElementById("txtTelefonoWhatsApp");
+            const numero = inputTelefono ? inputTelefono.value.trim() : "";
+
+            if (!numero) {
+                alert("⚠️ Por favor, ingrese un número de teléfono.");
+                if (inputTelefono) inputTelefono.focus();
+                return;
+            }
+
+            // Ocultar modal mediante Bootstrap API
+            const modalElement = document.getElementById('modalWhatsApp');
+            const modalInstance = bootstrap.Modal.getInstance(modalElement);
+            if (modalInstance) {
+                modalInstance.hide();
+            }
+
+            // Ejecutar envío
+            enviarTablaPorWhatsApp(numero);
+        }
+
+        // // Seleccionar / Deseleccionar todo para envío WhatsApp
+        // document.addEventListener('DOMContentLoaded', function () {
+        //     const chkAll = document.getElementById('chkSelectAllWs');
+        //     if (chkAll) {
+        //         chkAll.addEventListener('change', function () {
+        //             const checks = document.querySelectorAll('#tblCobros tbody .chk-ws');
+        //             checks.forEach(c => c.checked = chkAll.checked);
+        //         });
+        //     }
+        // });
+
+        // Confirmar y enviar solo filas seleccionadas (llamado desde el nuevo botón)
+        function confirmarEnvioWhatsAppSeleccionadas() {
+            const inputTelefono = document.getElementById("txtTelefonoWhatsApp");
+            const numero = inputTelefono ? inputTelefono.value.trim() : "";
+
+            if (!numero) {
+                alert("⚠️ Por favor, ingrese un número de teléfono.");
+                if (inputTelefono) inputTelefono.focus();
+                return;
+            }
+
+            const modalEl = document.getElementById('modalWhatsApp');
+            const modalInstance = bootstrap.Modal.getInstance(modalEl);
+            if (modalInstance) modalInstance.hide();
+
+            enviarSeleccionadasPorWhatsApp(numero);
+        }
+
+        // Construye mensaje y envía solo filas marcadas avec .chk-ws
+        function enviarSeleccionadasPorWhatsApp(numeroTelefono = "") {
+            if (!numeroTelefono) {
+                numeroTelefono = prompt("Ingrese el número de teléfono de destino (incluya código de país, ej: 593999999999):");
+                if (!numeroTelefono || numeroTelefono.trim() === "") return;
+            }
+
+            const telefonoLimpio = numeroTelefono.toString().replace(/\D/g, '');
+            if (telefonoLimpio.length < 8) {
+                alert("⚠️ Ingrese un número de teléfono válido.");
+                return;
+            }
+
+            let mensaje = `👋 *REPORTE DE VALORES POR COBRAR*\n`;
+            mensaje += `-----------------------------------\n\n`;
+
+            const filas = document.querySelectorAll("#tblCobros tbody tr");
+            if (filas.length === 0) {
+                alert("No hay registros en la tabla para enviar.");
+                return;
+            }
+
+            let contador = 0;
+
+            filas.forEach((fila) => {
+                const chkWs = fila.querySelector('.chk-ws');
+               
+                if (!chkWs || !chkWs.checked) return; // sólo filas seleccionadas
+
+                const celdas = fila.querySelectorAll("td");
+                if (celdas.length < 7) return;
+
+                const fechaRaw = celdas[1].innerText.trim();
+                const fecha = formatFechaParaMensaje(fechaRaw);
+                const prestatario = celdas[2].innerText.trim();
+                const datosPrestamo = celdas[3].innerText.trim();
+                const cuota = celdas[4].innerText.trim();
+                const montoCobrarTexto = celdas[5].innerText.trim();
+                const diasMora = celdas[6].innerText.trim();
+                const montoCuotaTexto = celdas[7].innerText.trim();
+                const montoMoraTexto = celdas[8].innerText.trim();
+                const estado = celdas[9].innerText.trim();
+                const observacion = fila.querySelector('.obs-hidden') ? fila.querySelector('.obs-hidden').value : '';
+                const fechaSolicitudCabRaw = fila.querySelector('.fechaSolicitudCab-hidden').value ;
+                const fechaSolicitudCab = formatFechaParaMensaje(fechaSolicitudCabRaw);
+                        
+                const chk = fila.querySelector('.chk-select');
+
+                contador++;
+                    mensaje += `📌 *Registro #${contador}*\n`;
+                    mensaje += `👤 *Prestatario:* ${prestatario}\n`;
+                    mensaje += `🗓️ *Fecha Préstamo:* ${fechaSolicitudCab}\n`;
+                    mensaje += `📋 *Préstamo:* ${datosPrestamo}\n`;
+                    mensaje += `🗓️ *Fecha Cobro:* ${fecha}\n`;
+
+                    mensaje += `🔢 *Cuota:* ${cuota}\n`;
+
+                    if (parseInt(diasMora) > 0) {
+                        mensaje += `💵 *Monto Cuota:* ${montoCuotaTexto}\n`;
+                        mensaje += `⚠️ *Días Mora:* ${diasMora}\n`;
+                        mensaje += `💵 *Monto Por Mora:* ${montoMoraTexto}\n`;
+                        mensaje += `💵 *Monto Por Cobrar:* ${montoCobrarTexto}\n`;
+                    } else {
+                        mensaje += `💵 *Monto Por Cobrar:* ${montoCobrarTexto}\n`;
+                        mensaje += `⏳ 2 días de gracia sin intereses\n`;
+                        mensaje += `🗓️ *Paga antes de:* ${fecha}\n`;
+                        mensaje += ` Si no pagas en ese plazo, se cobran intereses desde el día del vencimiento\n`;
+                    }
+
+                mensaje += `🏷️ *Estado:* ${estado}\n`;
+                if (chk && chk.checked) {
+                   if (observacion && observacion.trim() !== '') {
+                     mensaje += `*Observación:* ${observacion}\n`;
+                   }
+                }
+                
+                mensaje += `-----------------------------------\n`;
+            });
+
+            if (contador === 0) {
+                alert("Seleccione al menos una fila para enviar.");
+                return;
+            }
+
+            mensaje += `\n📌 *Total de registros seleccionados:* ${contador}\n`;
+            mensaje += `Por favor, realizar la gestión correspondiente.`;
+
+            const url = `https://api.whatsapp.com/send?phone=${telefonoLimpio}&text=${encodeURIComponent(mensaje)}`;
+            window.open(url, '_blank');
+        }
+
+
+
+        function enviarTablaPorTelegram() {
+            let mensaje = `👋 *REPORTE DE VALORES POR COBRAR*\n`;
+            mensaje += `-----------------------------------\n\n`;
+
+            const filas = document.querySelectorAll("#tblCobros tbody tr");
+
+            if (filas.length === 0) {
+                alert("No hay registros en la tabla para enviar.");
+                return;
+            }
+
+            let contador = 0;
+
+            filas.forEach((fila) => {
+                const celdas = fila.querySelectorAll("td");
+
+                const chk = fila.querySelector('.chk-select');
+                const observacion = fila.querySelector('.obs-hidden');
+               
+
+                if (celdas.length >= 7) {
+                    const fechaRaw = celdas[0].innerText.trim();
+                    const fecha = formatFechaParaMensaje(fechaRaw);
+                    const prestatario = celdas[1].innerText.trim();
+                    const datosPrestamo = celdas[2].innerText.trim();
+                    const cuota = celdas[3].innerText.trim();
+                    const montoTexto = celdas[6].innerText.trim();
+                    const diasMora = celdas[5].innerText.trim();
+                    const montoMoraTexto = celdas[7].innerText.trim();
+                    const montoCobrarTexto = celdas[4].innerText.trim();
+                    const estado = celdas[8].innerText.trim();
+                    const fechaSolicitudCabRaw = fila.querySelector('.fechaSolicitudCab-hidden').value ;
+                    const fechaSolicitudCab = formatFechaParaMensaje(fechaSolicitudCabRaw);
+
+                    contador++;
+                    mensaje += `📌 *Registro #${contador}*\n`;
+                    mensaje += `👤 *Prestatario:* ${prestatario}\n`;
+                    mensaje += `🗓️ *Fecha Préstamo:* ${fechaSolicitudCab}\n`;
+                    mensaje += `📋 *Préstamo:* ${datosPrestamo}\n`;
+                    mensaje += `🗓️ *Fecha Cobro:* ${fecha}\n`;
+
+                    mensaje += `🔢 *Cuota:* ${cuota}\n`;
+
+                    if (parseInt(diasMora) > 0) {
+                        mensaje += `💵 *Monto Cuota:* ${montoCuotaTexto}\n`;
+                        mensaje += `⚠️ *Días Mora:* ${diasMora}\n`;
+                        mensaje += `💵 *Monto Por Mora:* ${montoMoraTexto}\n`;
+                        mensaje += `💵 *Monto Por Cobrar:* ${montoCobrarTexto}\n`;
+                    } else {
+                        mensaje += `💵 *Monto Por Cobrar:* ${montoCobrarTexto}\n`;
+                        mensaje += `⏳ 2 días de gracia sin intereses\n`;
+                        mensaje += `🗓️ *Paga antes de:* ${fecha}\n`;
+                        mensaje += ` Si no pagas en ese plazo, se cobran intereses desde el día del vencimiento\n`;
+                    }
+
+                    mensaje += `🏷️ *Estado:* ${estado}\n`;
+
+
+                            // Comprobar y usar
+                    if (chk && chk.checked) {
+                        if (observacion && observacion.value) {
+                            mensaje += ` *Observación:* ${observacion.value}\n`;
+                        }
+                    }
+                    mensaje += `-----------------------------------\n`;
+                }
+            });
+
+            mensaje += `\n📌 *Total de registros:* ${contador}\n`;
+            mensaje += `Por favor, realizar la gestión correspondiente.`;
+
+            // URL oficial de compartir de Telegram (abre la app o web para elegir el chat de destino)
+            const urlTelegram = `https://t.me/share/url?text=${encodeURIComponent(mensaje)}`;
+            window.open(urlTelegram, '_blank');
+        }
+
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+         // Añadir dentro de DOMContentLoaded (al final del archivo o donde organices los handlers)
+            let currentObsInput = null;
+             const chkAll = document.getElementById('chkSelectAllWs');
+
+            document.addEventListener('change', function (e) {
+                const chk = e.target.closest('.chk-select');
+                if (!chk) return;
+
+                // Abrir modal solo cuando el checkbox pase a checked
+                if (!chk.checked) return;
+
+                const row = chk.closest('tr');
+                if (!row) return;
+                
+                currentObsInput = row.querySelector('.obs-hidden');
+                const observacion = (currentObsInput && currentObsInput.value) ? currentObsInput.value : '';
+
+                const modalEl = document.getElementById('modalObservacion');
+                if (!modalEl) return;
+
+                const textarea = modalEl.querySelector('#txtModalObservacion');
+                if (textarea) textarea.value = observacion;
+
+                // Mostrar modal
+                const modalInstance = new bootstrap.Modal(modalEl);
+                modalInstance.show();
+            });
+
+            // Guardar observación desde el modal y actualizar la celda correspondiente
+            document.addEventListener('click', async function (e) {
+                if (!e.target || e.target.id !== 'btnGuardarObservacion') return;
+
+                const modalEl = document.getElementById('modalObservacion');
+                if (!modalEl) return;
+
+                const textarea = modalEl.querySelector('#txtModalObservacion');
+                const nuevoTexto = textarea ? textarea.value.trim() : '';
+
+                if (!currentObsInput) {
+                    console.error('No hay fila seleccionada para actualizar observación.');
+                    // cerrar modal silenciosamente
+                    const inst = bootstrap.Modal.getInstance(modalEl);
+                    if (inst) inst.hide();
+                    return;
+                }
+
+                // Obtener idSolicitudCab desde la fila asociada
+                const fila = currentObsInput.closest('tr');
+                const hdnId = fila ? fila.querySelector('.idSolicitudCab-hidden') : null;
+                const idSolicitudCab = hdnId ? (parseInt(hdnId.value, 10) || 0) : 0;
+
+                if (!idSolicitudCab) {
+                    console.error('idSolicitudCab no encontrado en la fila.');
+                    // actualizar localmente sin enviar si lo prefieres
+                    currentObsInput.value = nuevoTexto;
+                    const display = fila.querySelector('.obs-display');
+                    if (display) display.textContent = nuevoTexto;
+                    const inst = bootstrap.Modal.getInstance(modalEl);
+                    if (inst) inst.hide();
+                    return;
+                }
+
+                // Deshabilitar botón para evitar múltiples clicks
+                const btn = e.target;
+                btn.disabled = true;
+                const originalText = btn.innerHTML;
+                btn.innerHTML = 'Guardando...';
+
+                try {
+                     const form = new URLSearchParams();
+                    form.append('idSolicitudCab', idSolicitudCab);
+                    form.append('observacion', nuevoTexto);
+
+                    const resp = await fetch('/SolicitudCab/EditarObservacion', {
+                        method: 'POST',
+                        headers:{ 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                        body: form.toString()
+                    });
+
+                    if (!resp.ok) {
+                        const txt = await resp.text();
+                        console.error('Error desde servidor:', resp.status, txt);
+                        alert('Error al guardar la observación. Revisa la consola.');
+                    } else {
+                        const json = await resp.json();
+                        if (json && json.success) {
+                            // actualizar en la fila solo si el servidor confirmó éxito
+                            currentObsInput.value = nuevoTexto;
+                            const display = fila.querySelector('.obs-display');
+                            if (display) display.textContent = nuevoTexto;
+                            const inst = bootstrap.Modal.getInstance(modalEl);
+                            if (inst) inst.hide();
+                        } else {
+                            console.warn('Respuesta sin success:true', json);
+                            alert(json?.message || 'No se pudo guardar la observación.');
+                        }
+                    }
+                } catch (err) {
+                    console.error('Exception al llamar a EditarObservacion:', err);
+                    alert('Ocurrió un error de comunicación al guardar la observación.');
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = originalText;
+                }
+            });
+
+            
+            if (chkAll) {
+                chkAll.addEventListener('change', function () {
+                    const checks = document.querySelectorAll('#tblCobros tbody .chk-ws');
+                    checks.forEach(c => c.checked = chkAll.checked);
+                });
+            }
+  
+        });
+
+
+       
+
+    </script>
+}

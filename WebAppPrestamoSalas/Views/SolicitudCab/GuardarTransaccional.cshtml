@@ -1,0 +1,114 @@
+﻿@model WebAppPrestamoSalas.Models.SolicitudViewModel;
+@{
+    ViewData["Title"] = "Nueva Solicitud";
+}
+
+<div class="card shadow-sm container mt-4 p-4">
+    
+    <h4 class="display-8 fw-bold text-secondary mb-0"><i class="bi bi-arrow-repeat"></i> REGISTRAR PRESTAMO</h4>
+    <hr />
+
+    <form id="frmSolicitud">
+        <!-- SECCIÓN: CABECERA -->
+        @* <h5 class="text-primary">Datos de la Cabecera</h5> *@
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Persona / Cliente</label>
+                <select id="cbPersona" class="form-select" asp-items="ViewBag.Personas" required>
+                    <option value="">-- Seleccione Persona --</option>
+                </select>
+            </div>
+
+          
+            
+            <!-- MONTO TOTAL: Permite dígitos, puntos y comas (para miles y decimales) -->
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Monto Total</label>
+                <input type="text" id="txtMonto" class="form-control" placeholder="0.00" required
+                       onkeydown="return ['e','E','+','-'].indexOf(event.key) === -1"
+                       oninput="this.value = this.value.replace(/[^0-9.,]/g, '')" />
+            </div>
+
+        
+
+            <!-- PLAZO: Estrictamente enteros positivos (sin decimales ni comas/puntos) -->
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Plazo (Cant.)</label>
+                <input type="number" id="txtPlazo" class="form-control" value="1" min="1" step="1" required
+                       onkeydown="return ['e','E','+','-','.',','].indexOf(event.key) === -1"
+                       oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
+            </div>
+
+
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Tipo Plazo</label>
+                <select id="cbTipoPlazo" class="form-select" asp-items="ViewBag.TiposPlazo" required>
+                    <option value="">-- Seleccione --</option>
+                </select>
+            </div>
+          
+            <!-- PORCENTAJE INTERÉS: Permite sólo números y un separador decimal (. o ,) -->
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Porcentaje Interés</label>
+                <input type="text" id="txtInteres" class="form-control" placeholder="0.00" required
+                       onkeydown="return ['e','E','+','-'].indexOf(event.key) === -1"
+                       oninput="this.value = this.value.replace(/[^0-9.,]/g, '')" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Fecha Emisión</label>
+                <input type="date" id="txtFecha" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Estado Inicial</label>
+                <select id="cbEstado" class="form-select" asp-items="ViewBag.EstadosCabecera" required></select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Procedencia Capital</label>
+                <select id="cbProcedenciaCapital" class="form-select" asp-items="ViewBag.ProcedenciaCapital" required></select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Observación</label>
+                <input type="text" id="txtObservacion" class="form-control" required />
+            </div>
+        </div>
+
+        <!-- BOTÓN GENERADOR -->
+        <div class="mb-4">
+            <button type="button" id="btnCalcularDetalle" class="btn btn-secondary">
+                Generar Cronograma | Cuotas
+            </button>
+        </div>
+
+        <!-- SECCIÓN: DETALLE -->
+        <h5 class="text-secondary">Detalles de cuotas</h5>
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered table-striped" id="tblDetalles">
+                <thead class="table-dark">
+                    <tr>
+                        <th>N°</th>
+                        <th>Fecha de Pago</th>
+                        <th>Capital</th>
+                        <th>Interes</th>
+                        <th>Monto Cuota</th>
+                        <th>Estado Cuota</th>
+                        <th>Observación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">Haga clic en 'Generar Cronograma' para calcular las líneas de detalle.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="text-end">
+            <a href="@Url.Action("Listar")" class="btn btn-outline-secondary">Cancelar</a>
+            <button type="button" id="btnGuardarTodo" class="btn btn-success">Guardar Préstamo</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/webapp-prestamoSalas-solicitud.js"></script>
+}

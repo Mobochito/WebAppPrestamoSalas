@@ -1,0 +1,23 @@
+﻿@model WebAppPrestamoSalas.Models.ProcedenciaCapitalModel;
+@{
+    ViewBag.Title = "Eliminar ProcedenciaCapital";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="card">
+    <div class="card-header">
+        Eliminar Procedencia de Capital
+    </div>
+    <div class="card-body">
+        <form asp-action="Eliminar" asp-controller="ProcedenciaCapital" method="post">
+            <input asp-for="Id" type="hidden" class="form-control">
+            <input asp-for="Nombre" type="hidden" class="form-control">
+            
+            <div class="alert alert-danger" role="alert">
+                Desea eliminar Procedencia de capital <strong>@Html.DisplayTextFor(m => m.Nombre)</strong>?
+            </div>
+
+            <button type="submit" class="btn btn-primary">Eliminar</button>
+            <a asp-action="Listar" asp-controller="ProcedenciaCapital" class="btn btn-warning">Volver a la Lista</a>
+        </form>
+    </div>
+</div>

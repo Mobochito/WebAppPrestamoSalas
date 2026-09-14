@@ -1,0 +1,23 @@
+﻿@model WebAppPrestamoSalas.Models.ProcedenciaCapitalModel;
+@{
+    ViewBag.Title = "Editar Procedencia de capital";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="card">
+    <div class="card-header">
+        Editar Procedencia Capital
+    </div>
+    <div class="card-body">
+        <form asp-action="Editar" asp-controller="ProcedenciaCapital" method="post">
+            <input asp-for="Id" type="hidden" class="form-control">
+            <div class="mb-3">
+                <label class="form-label">Nombre</label>
+                <input asp-for="Nombre" type="text" class="form-control">
+                <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <a asp-action="Listar" asp-controller="ProcedenciaCapital" class="btn btn-warning">Volver a la Lista</a>
+        </form>
+    </div>
+</div>
