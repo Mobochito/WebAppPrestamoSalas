@@ -8,18 +8,23 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/WebAppPrestamoSalas.styles.css" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
 
     <style>
         /* ========== ROOT ========== */
         :root {
-            --color-bg: #f4f7f6;
+            --color-bg: #eef2ef;
             --color-surface: #ffffff;
-            --color-primary: #0f5132;
+            --color-primary: #0c3b2c;
             --color-primary-light: #1e7b4a;
-            --color-secondary: #d4af37;
-            --color-text: #1e2a2e;
-            --color-muted: #6c7a7a;
-            --color-border: #dce3e1;
+            --color-secondary: #b98a2e;
+            --color-text: #14221c;
+            --color-muted: #566660;
+            --color-border: #d3dcd7;
+            --font-display: 'Fraunces', Georgia, serif;
+            --font-body: 'Public Sans', 'Segoe UI', system-ui, sans-serif;
             --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.05);
             --shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.08);
             --radius: 14px;
@@ -33,13 +38,13 @@
         body {
             background-color: var(--color-bg);
             color: var(--color-text);
-            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            font-family: var(--font-body);
             line-height: 1.5;
         }
 
         /* ========== NAVBAR ========== */
         .top-navbar {
-            background: linear-gradient(145deg, #0b4429, #0f5132);
+            background: #0c3b2c;
             padding: 0.5rem 1rem;
             border-bottom: 1px solid rgba(255, 255, 255, 0.06);
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
@@ -581,6 +586,7 @@
 
        
     </style>
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     <div class="app-wrapper">
@@ -592,7 +598,7 @@
 
                     <!-- Brand -->
                     <a class="navbar-brand navbar-brand-strong" asp-area="" asp-controller="Dashboard" asp-action="Index">
-                        <span>💰 FinanControl</span>
+                        <span style="font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em;">FinanControl</span>
                         <small>v2</small>
                     </a>
 

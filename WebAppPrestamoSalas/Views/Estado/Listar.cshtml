@@ -3,35 +3,29 @@
     ViewBag.Title = "Listar Estados";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<div class="card">
-   
-    <div class="card-header">
-        <span class="fw-bold">📋 Listar Estados</span>
-        <span class="badge bg-success ms-2">@Model.Count() registros</span>
+
+<div class="page-header">
+    <div>
+        <h1>Estados<span class="contador-registros">@Model.Count() registros</span></h1>
+        <p class="page-sub">Estados disponibles para solicitudes y préstamos</p>
     </div>
-    <div class="card-body">
-        
-       @*  <div class="d-flex justify-content-between align-items-center mb-3">
-            <a asp-action="Guardar" asp-controller="Estado" class="btn btn-success">Crear nuevo</a>
+    <a asp-action="Guardar" asp-controller="Estado" class="btn-marca text-decoration-none">Nuevo estado</a>
+</div>
 
-            <!-- NUEVO: Input para buscar -->
-            <div class="col-md-4 col-sm-6">
-                <input type="text" id="txtBuscarEstado" class="form-control" placeholder="🔍 Buscar en esta tabla..." />
-            </div>
-        </div> *@
-        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
-            <a asp-action="Guardar" asp-controller="Estado" class="btn btn-success">
-                <span class="nav-icon">➕</span> Crear nuevo
-            </a>
+@if (!Model.Any())
+{
+    <div class="estado-vacio">
+        <p>Aún no hay estados registrados.</p>
+        <a asp-action="Guardar" asp-controller="Estado" class="btn-marca text-decoration-none">Nuevo estado</a>
+    </div>
+}
+else
+{
+    <label for="txtBuscar" class="visually-hidden">Buscar por nombre</label>
+    <input type="search" id="txtBuscar" class="buscador-tabla" placeholder="Buscar por nombre" />
 
-            <!-- Input para buscar -->
-            <div class="col-12 col-sm-6 col-md-4">
-                <input type="text" id="txtBuscar" class="form-control form-control-sm" placeholder="🔍 Buscar en esta tabla..." />
-            </div>
-        </div>
-
-        <div class="table-responsive-wrapper">
-            <table class="table table-bordered table-striped tabla-paginada"
+    <div class="table-responsive-wrapper">
+        <table class="table tabla-registro tabla-paginada"
                data-filas-por-pagina="5"
                data-contenedor-paginacion="paginadorEstado"
                data-etiqueta-info="infoEstado"
@@ -40,53 +34,33 @@
                 <tr>
                     <th>Id</th>
                     <th>Nombre</th>
-                    <th>Aplica Cab. Préstamo</th>
-                    <th>Acciones</th>
+                    <th>Aplica a cabecera de préstamo</th>
+                    <th class="col-acciones">Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var modelo in Model)
                 {
                     <tr>
-                        <td>@modelo.Id</td>
-                        <td>@modelo.Nombre</td>
-                        <td>@(modelo.bstAplicaParaCabecera ? "SI" : "NO")</td>
-                       @*  <td>
-                            <a asp-action="Editar" asp-controller="Estado" asp-route-id="@modelo.Id" class="btn btn-primary">Editar</a>
-                            <a asp-action="Eliminar" asp-controller="Estado" asp-route-id="@modelo.Id" class="btn btn-danger">Eliminar</a>
-                        </td> *@
-
-                            <td class="text-center">
-                                <div class="d-flex flex-wrap gap-1 justify-content-center">
-                                    <a asp-action="Editar" asp-controller="Estado" asp-route-id="@modelo.Id"
-                                       class="btn btn-sm btn-primary">
-                                        <span class="nav-icon">✏️</span> Editar
-                                    </a>
-                                    <a asp-action="Eliminar" asp-controller="Estado" asp-route-id="@modelo.Id"
-                                       class="btn btn-sm btn-danger">
-                                        <span class="nav-icon">🗑️</span> Eliminar
-                                    </a>
-                                </div>
-                            </td>
+                        <td class="col-id">@modelo.Id</td>
+                        <td class="col-nombre">@modelo.Nombre</td>
+                        <td>@(modelo.bstAplicaParaCabecera ? "Sí" : "No")</td>
+                        <td class="col-acciones">
+                            <a asp-action="Editar" asp-controller="Estado" asp-route-id="@modelo.Id"
+                               class="accion-link" aria-label="Editar @modelo.Nombre">Editar</a>
+                            <a asp-action="Eliminar" asp-controller="Estado" asp-route-id="@modelo.Id"
+                               class="accion-link accion-link--peligro" aria-label="Eliminar @modelo.Nombre">Eliminar</a>
+                        </td>
                     </tr>
                 }
             </tbody>
         </table>
-        </div>
-       @*  <!-- Botonera exclusiva de Persona -->
-        <div class="d-flex justify-content-between align-items-center">
-            <div class="text-muted" id="infoEstado"></div>
-            <nav><ul class="pagination" id="paginadorEstado"></ul></nav>
-        </div> *@
-
-        <!-- Paginación -->
-        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3">
-            <div class="text-muted small" id="infoEstado">
-                Mostrando 0 - 0 de 0 registros
-            </div>
-            <nav>
-                <ul class="pagination pagination-sm justify-content-center" id="paginadorEstado"></ul>
-            </nav>
-        </div>
     </div>
-</div>
+
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3">
+        <div class="info-paginacion" id="infoEstado">Mostrando 0 - 0 de 0 registros</div>
+        <nav aria-label="Paginación de estados">
+            <ul class="pagination pagination-sm paginador-marca justify-content-center mb-0" id="paginadorEstado"></ul>
+        </nav>
+    </div>
+}

@@ -1,0 +1,1 @@
+﻿Scaffold-DbContext "Data Source=IPC\SQLEXPRESS;Initial Catalog=DBPrestamoSalas;Integrated Security=True;TrustServerCertificate=True" Microsoft.EntityFrameworkCore.SqlServer -OutputDir Models -Project WebApiPrestamoSalas -StartupProject WebApiPrestamoSalas

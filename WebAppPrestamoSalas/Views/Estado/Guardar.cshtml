@@ -3,26 +3,29 @@
     ViewBag.Title = "Guardar Estado";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<div class="card">
-    <div class="card-header">
-        Crear Estado
-    </div>
-    <div class="card-body">
-        <form asp-action="Guardar" asp-controller="Estado" method="post">
-            <div class="mb-3">
-                <label class="form-label">Nombre</label>
-                <input asp-for="Nombre" type="text" class="form-control">
-                <span asp-validation-for="Nombre" class="text-danger"></span>
-            </div>
 
-            <div class="form-check mb-3">
-                <input asp-for="bstAplicaParaCabecera" type="checkbox" class="form-check-input" />
-                <label asp-for="bstAplicaParaCabecera" class="form-check-label">Aplica Cab. Préstamo</label>
-                <span asp-validation-for="bstAplicaParaCabecera" class="text-danger"></span>
-            </div>
-
-            <button type="submit" class="btn btn-primary">Guardar</button>
-            <a asp-action="Listar" asp-controller="Estado" class="btn btn-warning">Volver a la Lista</a>
-        </form>
+<div class="page-header">
+    <div>
+        <h1>Nuevo estado</h1>
+        <p class="page-sub">Crea un estado para solicitudes y préstamos</p>
     </div>
 </div>
+
+<form asp-action="Guardar" asp-controller="Estado" method="post" class="form-registro">
+    <div class="campo">
+        <label asp-for="Nombre">Nombre</label>
+        <input asp-for="Nombre" type="text" class="form-control" autofocus>
+        <span asp-validation-for="Nombre" class="text-danger"></span>
+    </div>
+
+    <div class="campo campo-check">
+        <input asp-for="bstAplicaParaCabecera" type="checkbox" class="form-check-input" />
+        <label asp-for="bstAplicaParaCabecera">Aplica a cabecera de préstamo</label>
+        <span asp-validation-for="bstAplicaParaCabecera" class="text-danger"></span>
+    </div>
+
+    <div class="form-acciones">
+        <button type="submit" class="btn-marca">Guardar</button>
+        <a asp-action="Listar" asp-controller="Estado" class="accion-link">Volver a la lista</a>
+    </div>
+</form>

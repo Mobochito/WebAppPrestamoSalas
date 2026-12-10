@@ -3,21 +3,24 @@
     ViewBag.Title = "Eliminar Persona";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<div class="card">
-    <div class="card-header">
-        Eliminar Persona
-    </div>
-    <div class="card-body">
-        <form asp-action="Eliminar" asp-controller="Persona" method="post">
-            <input asp-for="Id" type="hidden" class="form-control">
-            <input asp-for="Nombre" type="hidden" class="form-control">
-           
-            <div class="alert alert-danger" role="alert">
-                Desea eliminar el persona <strong>@Html.DisplayTextFor(m => m.Nombre)</strong>?
-            </div>
 
-            <button type="submit" class="btn btn-primary">Eliminar</button>
-            <a asp-action="Listar" asp-controller="Persona" class="btn btn-warning">Volver a la Lista</a>
-        </form>
+<div class="page-header">
+    <div>
+        <h1>Eliminar persona</h1>
     </div>
 </div>
+
+<form asp-action="Eliminar" asp-controller="Persona" method="post" class="form-registro">
+    <input asp-for="Id" type="hidden">
+    <input asp-for="Nombre" type="hidden">
+
+    <div class="aviso-eliminar" role="alert">
+        <p>¿Eliminar a <strong>@Model.Nombre</strong>?</p>
+        <p class="aviso-detalle">Esta acción no se puede deshacer.</p>
+    </div>
+
+    <div class="form-acciones">
+        <button type="submit" class="btn-peligro">Eliminar</button>
+        <a asp-action="Listar" asp-controller="Persona" class="accion-link">Cancelar</a>
+    </div>
+</form>

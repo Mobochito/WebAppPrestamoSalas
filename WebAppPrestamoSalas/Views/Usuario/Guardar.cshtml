@@ -3,30 +3,35 @@
     ViewBag.Title = "Guardar Usuario";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<div class="card">
-    <div class="card-header">
-        Crear Usuario
-    </div>
-    <div class="card-body">
-        <form asp-action="Guardar" asp-controller="Usuario" method="post">
-            <div class="mb-3">
-                <label class="form-label">Usuario</label>
-                <input asp-for="Usuario" type="text" class="form-control">
-                <span asp-validation-for="Usuario" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Email</label>
-                <input asp-for="Email" type="email" class="form-control">
-                <span asp-validation-for="Email" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Contraseña</label>
-                <input asp-for="Contrasenia"  type="password" class="form-control">
-                <span asp-validation-for="Contrasenia" class="text-danger"></span>
-            </div>
-     
-            <button type="submit" class="btn btn-primary">Guardar</button>
-            <a asp-action="Listar" asp-controller="Usuario" class="btn btn-warning">Volver a la Lista</a>
-        </form>
+
+<div class="page-header">
+    <div>
+        <h1>Nuevo usuario</h1>
+        <p class="page-sub">Crea una cuenta con acceso a FinanControl</p>
     </div>
 </div>
+
+<form asp-action="Guardar" asp-controller="Usuario" method="post" class="form-registro">
+    <div class="campo">
+        <label asp-for="Usuario">Usuario</label>
+        <input asp-for="Usuario" type="text" class="form-control" autocomplete="username" autofocus>
+        <span asp-validation-for="Usuario" class="text-danger"></span>
+    </div>
+
+    <div class="campo">
+        <label asp-for="Email">Correo electrónico</label>
+        <input asp-for="Email" type="email" class="form-control" autocomplete="email">
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="campo">
+        <label asp-for="Contrasenia">Contraseña</label>
+        <input asp-for="Contrasenia" type="password" class="form-control" autocomplete="new-password">
+        <span asp-validation-for="Contrasenia" class="text-danger"></span>
+    </div>
+
+    <div class="form-acciones">
+        <button type="submit" class="btn-marca">Guardar</button>
+        <a asp-action="Listar" asp-controller="Usuario" class="accion-link">Volver a la lista</a>
+    </div>
+</form>
