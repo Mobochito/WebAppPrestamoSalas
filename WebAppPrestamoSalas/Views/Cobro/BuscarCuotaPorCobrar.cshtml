@@ -2,174 +2,117 @@
 @{
     ViewBag.Title = "Registrar Cobro";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    var hayMora = Model.DiasPorMora > 0;
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-10 col-lg-8">
-        <div class="card shadow-sm">
-            <div class="card-header bg-success text-white d-flex align-items-center justify-content-between">
-                <h5 class="mb-0 fw-bold">💵 Registrar Cobro de Cuota</h5>
-                <span class="badge bg-light text-dark fw-semibold">Nº Préstamo: @Model.NumeroPrestamo</span>
+<div class="page-header">
+    <div>
+        <h1>Registrar cobro<span class="contador-registros">Préstamo N° @Model.NumeroPrestamo</span></h1>
+        <p class="page-sub">@Model.Prestatario</p>
+    </div>
+    <a asp-action="ListarPorCobrar" asp-controller="Cobro" class="accion-link">Volver a la lista</a>
+</div>
+
+<form id="formCobro" asp-action="GuardarCuotaPorCobrar" asp-controller="Cobro" method="post">
+    <div asp-validation-summary="ModelOnly" class="mensaje-error mb-3"></div>
+
+    <input type="hidden" asp-for="IdSolicitudDet" />
+    <input type="hidden" asp-for="IdSolicitudCab" />
+    <input type="hidden" asp-for="NumeroPrestamo" />
+    <input type="hidden" asp-for="Prestatario" />
+    <input type="hidden" asp-for="MontoPorCobrar" id="txtMontoPorCobrar" />
+    <input type="hidden" asp-for="MontoPorMora" id="txtMontoPorMora" />
+    <input type="hidden" asp-for="DiasPorMora" />
+
+    <h2 class="seccion-form">Detalle del préstamo y la cuota</h2>
+    <dl class="dato-lista">
+        <div class="dato-ancho">
+            <dt>Prestatario</dt>
+            <dd>@Model.Prestatario</dd>
+        </div>
+        <div>
+            <dt>Fecha del préstamo</dt>
+            <dd>@Model.FechaPrestamo.ToString("dd/MM/yyyy")</dd>
+        </div>
+        <div>
+            <dt>Monto del préstamo</dt>
+            <dd>$@Model.MontoPrestamo.ToString("N2")</dd>
+        </div>
+        <div>
+            <dt>Plazo</dt>
+            <dd>@Model.PlazoPrestamo @Model.TipoPlazoPrestamo</dd>
+        </div>
+        <div>
+            <dt>% de interés</dt>
+            <dd>@Model.PorcentajeInteres</dd>
+        </div>
+        <div>
+            <dt>N° de cuota</dt>
+            <dd><span class="estado-etiqueta estado-etiqueta--neutro">@Model.CuotaPrestamo</span></dd>
+        </div>
+        <div>
+            <dt>Fecha de la cuota</dt>
+            <dd>@Model.FechaCobroCuota.ToString("dd/MM/yyyy")</dd>
+        </div>
+        <div>
+            <dt>Monto de la cuota</dt>
+            <dd>$@Model.MontoPorCobrar.ToString("N2")</dd>
+        </div>
+        <div class="@(hayMora ? "dato-mora" : "")">
+            <dt>Días de mora</dt>
+            <dd>@Model.DiasPorMora</dd>
+        </div>
+        <div class="@(hayMora ? "dato-mora" : "")">
+            <dt>Monto de mora</dt>
+            <dd>$@Model.MontoPorMora.ToString("N2")</dd>
+        </div>
+    </dl>
+
+    <div class="dato-total">
+        <span>Total a cobrar</span>
+        <span id="lblTotalExigible">$@((Model.MontoPorCobrar + Model.MontoPorMora).ToString("N2"))</span>
+    </div>
+
+    <h2 class="seccion-form">Datos del cobro</h2>
+    <div class="form-grid">
+        <div class="campo">
+            <label asp-for="FechaCobro">Fecha</label>
+            <input asp-for="FechaCobro" type="date" class="form-control" value="@(Model.FechaCobro == DateTime.MinValue ? DateTime.Now.ToString("yyyy-MM-dd") : Model.FechaCobro.ToString("yyyy-MM-dd"))" />
+            <span asp-validation-for="FechaCobro" class="mensaje-error"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="MontoCobro">Monto</label>
+            <div class="campo-prefijo">
+                <span>$</span>
+                <input asp-for="MontoCobro" id="txtMontoCobro" type="number" step="0.01" class="form-control" placeholder="0.00"
+                       required
+                       onkeydown="return ['e','E','+','-'].indexOf(event.key) === -1" />
             </div>
+            <span asp-validation-for="MontoCobro" class="mensaje-error"></span>
+            <span id="errorMontoCobro" class="mensaje-error" style="display:none;"></span>
+        </div>
 
-            <div class="card-body">
-                <form id="formCobro" asp-action="GuardarCuotaPorCobrar" asp-controller="Cobro" method="post">
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-
-                    <!-- Campos Ocultos Clave -->
-                    <input type="hidden" asp-for="IdSolicitudDet" />
-                    <input type="hidden" asp-for="IdSolicitudCab" />
-                    <input type="hidden" asp-for="NumeroPrestamo" />
-                    <input type="hidden" asp-for="Prestatario" />
-                   
-                    <input type="hidden" asp-for="MontoPorCobrar" id="txtMontoPorCobrar" />
-                    <input type="hidden" asp-for="MontoPorMora" id="txtMontoPorMora" />
-                    <input type="hidden" asp-for="DiasPorMora" />
-
-                   @*  <input type="hidden" id="txtMontoPorCobrar" value="@Model.MontoPorCobrarJS" />
-                    <input type="hidden" id="txtMontoPorMora" value="@Model.MontoPorMoraJS" />
-                    <input type="hidden" id="txtMontoCobro" value="@Model.MontoCobroJS" /> *@
-
-                    <!-- Información General del Préstamo (Solo Lectura) -->
-                    <div class="border rounded p-3 bg-light mb-4">
-                        <h6 class="text-secondary border-bottom pb-2 mb-3 fw-bold">📌 Detalles del Préstamo y Cuota</h6>
-
-                        <div class="row g-3">
-
-                            <div class="col-md-8">
-                                <label class="form-label text-muted fw-bold mb-0">Prestatario:</label>
-                                <p class="fs-6 fw-bold text-dark mb-0">@Model.Prestatario</p>
-                            </div>
-
-                            <div class="col-md-4 col-6">
-                                <label class="form-label text-muted fw-bold mb-0">Fecha Préstamo:</label>
-                                <p class="mb-0">@Model.FechaPrestamo.ToString("dd/MM/yyyy")</p>
-                            </div>
-
-
-                            <div class="col-md-4 col-6">
-                                <label class="form-label text-muted fw-bold mb-0">Monto Préstamo:</label>
-                                <p class="mb-0 fw-semibold text-dark">$@Model.MontoPrestamo.ToString("N2")</p>
-                            </div>
-
-                            <div class="col-md-4 col-6">
-                                <label class="form-label text-muted fw-bold mb-0">Plazo:</label>
-                                <p class="mb-0">@Model.PlazoPrestamo @Model.TipoPlazoPrestamo</p>
-                            </div>
-
-                            <div class="col-md-4 col-6">
-                                <label class="form-label text-muted fw-bold mb-0">% Interés:</label>
-                                <p class="mb-0">@Model.PorcentajeInteres</p>
-                            </div>
-
-                            <div class="col-md-4 col-6">
-                                <label class="form-label text-muted fw-bold mb-0">Nº Cuota:</label>
-                                <p class="mb-0"><span class="badge bg-secondary">@Model.CuotaPrestamo</span></p>
-                            </div>
-
-                            <div class="col-md-4 col-6">
-                                <label class="form-label text-muted fw-bold mb-0">Fecha Cuota:</label>
-                                <p class="mb-0">@Model.FechaCobroCuota.ToString("dd/MM/yyyy")</p>
-                            </div>
-
-                            <div class="col-md-4 col-6">
-                                <label class="form-label text-muted fw-bold mb-0">Monto Cuota:</label>
-                                <p class="fs-5 fw-bold text-primary mb-0">@Model.MontoPorCobrar.ToString("C")</p>
-                            </div>
-
-                            <div class="col-md-4 col-6">
-                                <label class="form-label text-muted fw-bold mb-0">Dias por Mora:</label>
-                                <p class="mb-0">@Model.DiasPorMora</p>
-                            </div>
-
-                            <div class="col-md-4 col-6">
-                                <label class="form-label text-muted fw-bold mb-0">Monto por Mora:</label>
-                                <p class="fs-5 fw-bold text-primary mb-0">@Model.MontoPorMora.ToString("C")</p>
-                            </div>
-
-                            <!-- Total a Cobrar (Suma) -->
-                            <div class="col-md-12 mt-2">
-                                <div class="alert alert-info mb-0">
-                                    <strong>Total a Cobrar:</strong>
-                                    <span class="fs-4 fw-bold text-success" id="lblTotalExigible">
-                                        @((Model.MontoPorCobrar + Model.MontoPorMora).ToString("C"))
-                                    </span>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-
-                    <!-- Datos para Registrar el Cobro -->
-                    <h6 class="text-success border-bottom pb-2 mb-3 fw-bold">📝 Datos del Cobro</h6>
-
-                    <div class="row g-3">
-                        <!-- Fecha del Cobro -->
-                        <div class="col-md-6">
-                            <label asp-for="FechaCobro" class="form-label fw-bold">Fecha</label>
-                            <input asp-for="FechaCobro" type="date" class="form-control" value="@(Model.FechaCobro == DateTime.MinValue ? DateTime.Now.ToString("yyyy-MM-dd") : Model.FechaCobro.ToString("yyyy-MM-dd"))" />
-                            <span asp-validation-for="FechaCobro" class="text-danger small"></span>
-                        </div>
-
-                        <!-- Monto Cobrado -->
-                        @*  <div class="col-md-6">
-                            <label asp-for="MontoCobro" class="form-label fw-bold">Monto</label>
-                            <div class="input-group">
-                                <span class="input-group-text">$</span>
-                                <input asp-for="MontoCobro" id="MontoCobro" type="number" step="0.01" class="form-control fw-bold text-success" placeholder="0.00"
-                                       required
-                                       onkeydown="return ['e','E','+','-'].indexOf(event.key) === -1"
-                                       oninput="this.value = this.value.replace(/[^0-9.,]/g, '')" />
-                            
-                            </div>
-                            <span asp-validation-for="MontoCobro" class="text-danger small"></span>
-                        </div> *@
-
-                        <div class="col-md-6">
-                            <label asp-for="MontoCobro" class="form-label fw-bold">Monto</label>
-                            <div class="input-group">
-                                <span class="input-group-text">$</span>
-                                <input asp-for="MontoCobro" id="txtMontoCobro" type="number" step="0.01" class="form-control fw-bold text-success" placeholder="0.00"
-                                       required
-                                       onkeydown="return ['e','E','+','-'].indexOf(event.key) === -1" />
-                            </div>
-                            <span asp-validation-for="MontoCobro" class="text-danger small"></span>
-                        </div>
-
-                        <!-- Span dinámico para los mensajes de validación JavaScript -->
-                        <span id="errorMontoCobro" class="text-danger small fw-bold mt-1" style="display:none;"></span>
-
-                        <!-- Saldo Calculado -->
-                        <div class="col-md-4">
-                            <label asp-for="Saldo" class="form-label fw-bold">Saldo Restante</label>
-                            <div class="input-group">
-                                <span class="input-group-text">$</span>
-                                <input asp-for="Saldo" id="txtSaldo" type="text" class="form-control fw-bold bg-light" readonly placeholder="0.00" />
-                            </div>
-                        </div>
-
-                        <!-- Observaciones -->
-                        <div class="col-12">
-                            <label asp-for="Observacion" class="form-label fw-bold"></label>
-                            <textarea asp-for="Observacion" class="form-control" rows="3" placeholder="Ingrese observaciones o detalles sobre el cobro..."></textarea>
-                            <span asp-validation-for="Observacion" class="text-danger small"></span>
-                        </div>
-                    </div>
-
-                    <!-- Botones de Acción -->
-                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                        <a asp-action="ListarPorCobrar" asp-controller="Cobro" class="btn btn-secondary px-4">
-                            <i class="bi bi-arrow-left me-1"></i> Cancelar
-                        </a>
-                        <button type="submit" class="btn btn-success fw-semibold px-4 shadow-sm">
-                            <i class="bi bi-check-circle me-1"></i> Guardar Cobro
-                        </button>
-                    </div>
-                </form>
+        <div class="campo">
+            <label asp-for="Saldo">Saldo restante</label>
+            <div class="campo-prefijo">
+                <span>$</span>
+                <input asp-for="Saldo" id="txtSaldo" type="text" class="form-control" readonly placeholder="0.00" />
             </div>
         </div>
+
+        <div class="campo campo--ancho">
+            <label asp-for="Observacion">Observación</label>
+            <textarea asp-for="Observacion" class="form-control" rows="3" placeholder="Detalles sobre el cobro"></textarea>
+            <span asp-validation-for="Observacion" class="mensaje-error"></span>
+        </div>
     </div>
-</div>
+
+    <div class="form-acciones">
+        <button type="submit" class="btn-marca">Guardar cobro</button>
+        <a asp-action="ListarPorCobrar" asp-controller="Cobro" class="accion-link">Cancelar</a>
+    </div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

@@ -1,372 +1,160 @@
 ﻿@using System.Globalization
-@* @model List<WebAppPrestamoSalas.Models.CobroViewModel>;
-@{
-    ViewBag.Title = "Cobros Pendientes";
-    Layout = "~/Views/Shared/_Layout.cshtml";
-}
-
-<div class="card">
-    <div class="card-header">
-        <span class="fw-bold">📋 Cobros Pendientes</span>
-        <span class="badge bg-success ms-2">@Model.Count() registros</span>
-    </div>
-   
-    <div class="card-body">
-
-        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
-            <!-- Filtro por Fecha de Corte -->
-          
-            <form method="get" asp-action="ListarPorCobrar" class="d-flex align-items-center gap-2">
-                <label for="fechaCorte" class="form-label mb-0 fw-bold text-nowrap">Fecha Corte:</label>
-                <input type="date" id="fechaCorte" name="fechaCorte" class="form-control form-control-sm" value="@ViewBag.FechaCorte" />
-                <button type="submit" class="btn btn-sm btn-outline-success fw-semibold px-3 d-inline-flex align-items-center gap-1 shadow-sm">
-                    <i class="bi bi-funnel-fill"></i> Filtrar
-                </button>
-            </form>
-
-            <!-- Input para buscar en la tabla -->
-            <div class="col-12 col-sm-6 col-md-4">
-                <input type="text" id="txtBuscar" class="form-control form-control-sm" placeholder="🔍 Buscar en esta tabla..." />
-            </div>
-        </div>
-
-        <div class="table-responsive-wrapper">
-            <table class="table table-bordered table-striped tabla-paginada"
-                   data-filas-por-pagina="5"
-                   data-contenedor-paginacion="paginadorCobro"
-                   data-etiqueta-info="infoCobro"
-                   data-buscador-input="txtBuscar">
-                <thead>
-                    <tr>
-                        <th>Fecha</th>
-                        <th>Prestatario</th>
-                        <th>Datos del Préstamo</th>
-                        <th class="text-center">Cuota</th>
-                        <th class="text-end">Monto Cuota</th>
-                        <th class="text-center">Estado</th>
-                        <th class="text-center">Acción</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var modelo in Model)
-                    {
-                        <tr>
-                            <td>@modelo.Fecha.ToString("dd/MM/yyyy")</td>
-                            <td class="fw-bold">@modelo.Prestatario</td>
-                            <td>@modelo.DatosPrestamo</td>
-                            <td class="text-center">
-                                <span class="badge bg-secondary">@modelo.CuotaPrestamo</span>
-                            </td>
-                            <td class="text-end fw-bold text-success">
-                                @modelo.MontoCuota.ToString("N2")
-                            </td>
-                            <td class="text-center">
-                                <span class="badge bg-warning text-dark">@modelo.Estado</span>
-                            </td>
-                            <td class="text-center">
-                                <div class="d-flex flex-wrap gap-1 justify-content-center">
-                                    <a asp-action="Guardar" asp-controller="Cobro"
-                                       asp-route-idSolicitudCab="@modelo.IdSolicitudCab"
-                                       asp-route-idSolicitudDet="@modelo.IdSolicitudDet"
-                                       class="btn btn-sm btn-success">
-                                        <span class="nav-icon">💵</span> Cobrar
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Paginación -->
-        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3">
-            <div class="text-muted small" id="infoCobro">
-                Mostrando 0 - 0 de 0 registros
-            </div>
-            <nav>
-                <ul class="pagination pagination-sm justify-content-center" id="paginadorCobro"></ul>
-            </nav>
-        </div>
-
-    </div>
-</div> *@
-
-
-
 @model List<WebAppPrestamoSalas.Models.ListaCobroViewModel>;
 @{
     ViewBag.Title = "Valores por Cobrar";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    var hayRegistros = Model.Any();
+    var culturaUs = CultureInfo.CreateSpecificCulture("en-US");
 }
 
-<style>
-    .btn-whatsapp {
-        background-color: #25D366;
-        color: #ffffff;
-        border: none;
-    }
-
-    .btn-telegram {
-        background-color: #229ED9;
-        color: #ffffff;
-        border: none;
-    }
-</style>
-
-<div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <div>
-            <span class="fw-bold">📋 Valores por Cobrar</span>
-            <span class="badge bg-success ms-2">@Model.Count() registros</span>
-        </div>
-        <!-- Botones de Exportación -->
-        <div class="d-flex gap-2">
-            <button type="button" onclick="exportarExcel()" class="btn btn-sm btn-outline-success fw-semibold shadow-sm">
-                <i class="bi bi-file-earmark-excel-fill me-1"></i> Excel
-            </button>
-            <button type="button" onclick="exportarPDF()" class="btn btn-sm btn-outline-danger fw-semibold shadow-sm">
-                <i class="bi bi-file-earmark-pdf-fill me-1"></i> PDF
-            </button>
-        </div>
+<div class="page-header">
+    <div>
+        <h1>Valores por cobrar<span class="contador-registros">@Model.Count() registros</span></h1>
+        <p class="page-sub">Cuotas pendientes de cobro a la fecha de corte</p>
     </div>
-    <div class="card-body">
+    <div class="barra-acciones">
+        <button type="button" onclick="exportarExcel()" class="btn-marca btn-marca--contorno" @(hayRegistros ? "" : "disabled")>Excel</button>
+        <button type="button" onclick="exportarPDF()" class="btn-marca btn-marca--contorno" @(hayRegistros ? "" : "disabled")>PDF</button>
+    </div>
+</div>
 
-        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
-            <!-- Filtro por Fecha de Corte -->
-            <form method="get" asp-action="ListarPorCobrar" class="d-flex align-items-center gap-2">
-                <label for="fechaCorte" class="form-label mb-0 fw-bold text-nowrap">Fecha Corte:</label>
-                <input type="date" id="fechaCorte" name="fechaCorte" class="form-control form-control-sm" value="@ViewBag.FechaCorte" />
-                <button type="submit" class="btn btn-sm btn-outline-success fw-semibold px-3 d-inline-flex align-items-center gap-1 shadow-sm">
-                    <i class="bi bi-funnel-fill"></i> Filtrar
-                </button>
-            </form>
+<form method="get" asp-action="ListarPorCobrar" class="filtro-fecha">
+    <label for="fechaCorte">Fecha de corte</label>
+    <input type="date" id="fechaCorte" name="fechaCorte" class="buscador-tabla" value="@ViewBag.FechaCorte" />
+    <button type="submit" class="btn-marca">Filtrar</button>
+</form>
 
-            <!-- Input para buscar en la tabla -->
-            <div class="col-12 col-sm-6 col-md-4">
-                <input type="text" id="txtBuscar" class="form-control form-control-sm" placeholder="🔍 Buscar en esta tabla..." />
-            </div>
-        </div>
+@if (!hayRegistros)
+{
+    <div class="estado-vacio">
+        <p>No hay valores por cobrar a esta fecha de corte.</p>
+    </div>
+}
+else
+{
+    <div class="barra-acciones mb-3">
+        <label for="txtBuscar" class="visually-hidden">Buscar en la tabla</label>
+        <input type="search" id="txtBuscar" class="buscador-tabla" placeholder="Buscar en la tabla" />
+        <button type="button" class="btn-marca btn-marca--contorno" data-bs-toggle="modal" data-bs-target="#modalWhatsApp">Enviar por WhatsApp</button>
+        <button type="button" class="btn-marca btn-marca--contorno" onclick="enviarTablaPorTelegram()">Enviar por Telegram</button>
+    </div>
 
-       
-        <!-- Botón que activa el Modal -->
-     @*    <button type="button" class="btn btn-success mb-3 fw-bold" data-bs-toggle="modal" data-bs-target="#modalWhatsApp">
-            <i class="bi bi-whatsapp"></i> Enviar Tabla por WhatsApp
-        </button> *@
+    <div class="table-responsive-wrapper">
+        <table id="tblCobros" class="table tabla-registro tabla-paginada"
+               data-filas-por-pagina="6"
+               data-contenedor-paginacion="paginadorCobro"
+               data-etiqueta-info="infoCobro"
+               data-buscador-input="txtBuscar">
+            <thead>
+                <tr>
+                    <th class="col-accion text-center" style="width:40px;">
+                        <input type="checkbox" id="chkSelectAllWs" title="Seleccionar todo" aria-label="Seleccionar todo" />
+                    </th>
+                    <th>Fecha</th>
+                    <th>Prestatario</th>
+                    <th>Datos del préstamo</th>
+                    <th>Cuota</th>
+                    <th class="col-num">Monto por cobrar</th>
+                    <th class="col-num">Días de mora</th>
+                    <th class="col-num">Monto de la cuota</th>
+                    <th class="col-num">Monto de mora</th>
+                    <th>Estado</th>
+                    <th class="col-accion">Acción</th>
+                    <th class="col-accion">Incluir obs.</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var modelo in Model)
+                {
+                    <tr>
+                        <td class="col-accion text-center">
+                            <input type="checkbox" class="chk-ws" aria-label="Seleccionar cuota de @modelo.Prestatario" />
+                        </td>
+                        <td>@modelo.Fecha.ToString("dd/MM/yyyy")</td>
+                        <td class="col-nombre">@modelo.Prestatario</td>
+                        <td>@modelo.DatosPrestamo</td>
+                        <td><span class="estado-etiqueta estado-etiqueta--neutro">@modelo.CuotaPrestamo</span></td>
+                        <td class="col-num">
+                            @if (modelo.DiasPorMora > 2)
+                            {
+                                <span class="estado-etiqueta estado-etiqueta--vencido">@modelo.MontoPorCobrar.ToString("C2", culturaUs)</span>
+                            }
+                            else
+                            {
+                                @modelo.MontoPorCobrar.ToString("C2", culturaUs)
+                            }
+                        </td>
+                        <td class="col-num">@modelo.DiasPorMora.ToString()</td>
+                        <td class="col-num">@modelo.MontoCuota.ToString("C2", culturaUs)</td>
+                        <td class="col-num">@modelo.MontoPorMora.ToString("C2", culturaUs)</td>
+                        <td>
+                            <span class="estado-etiqueta @(modelo.DiasPorMora > 0 ? "estado-etiqueta--vencido" : "estado-etiqueta--pendiente")">@modelo.Estado</span>
+                        </td>
+                        <td class="col-accion">
+                            <a asp-action="BuscarCuotaPorCobrar" asp-controller="Cobro"
+                               asp-route-id="@modelo.IdSolicitudDet"
+                               class="accion-link" aria-label="Cobrar cuota de @modelo.Prestatario">Cobrar</a>
+                        </td>
+                        <td class="col-accion text-center">
+                            <input type="checkbox" class="chk-select" aria-label="Incluir observación de @modelo.Prestatario" />
+                            <input type="hidden" class="obs-hidden" value="@modelo.Observacion" />
+                            <input type="hidden" class="idSolicitudCab-hidden" value="@modelo.IdSolicitudCab" />
+                            <input type="hidden" class="fechaSolicitudCab-hidden" value="@modelo.FechaPrestamo" />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 
-  @*        <button type="button"
-                class="btn btn-success btn-sm px-3 py-1 rounded-pill shadow-sm d-inline-flex align-items-center gap-1 fw-semibold mb-3 border-0"
-                data-bs-toggle="modal"
-                data-bs-target="#modalWhatsApp">
-            <i class="bi bi-whatsapp"></i>
-            <span>Enviar por WhatsApp</span>
-        </button> *@
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3">
+        <div class="info-paginacion" id="infoCobro">Mostrando 0 - 0 de 0 registros</div>
+        <nav aria-label="Paginación de cobros">
+            <ul class="pagination pagination-sm paginador-marca justify-content-center mb-0" id="paginadorCobro"></ul>
+        </nav>
+    </div>
 
-        <button type="button"
-                class="btn btn-success btn-sm px-3 py-1 rounded-pill shadow-sm d-inline-flex align-items-center gap-2 fw-semibold mb-3 border-0"
-                data-bs-toggle="modal"
-                data-bs-target="#modalWhatsApp">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-whatsapp" viewBox="0 0 16 16">
-                <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.57 6.57 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73.0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.17-.478 1.338-.94.166-.462.166-.856.116-.94-.05-.083-.182-.133-.38-.232" />
-            </svg>
-            <span>Enviar por WhatsApp</span>
-        </button>
-
-        <button type="button"
-                class="btn btn-telegram btn-sm px-3 py-1 rounded-pill shadow-sm d-inline-flex align-items-center gap-2 fw-semibold mb-3"
-                onclick="enviarTablaPorTelegram()">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-telegram" viewBox="0 0 16 16">
-                <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.287 5.906q-1.168.486-4.666 2.01-.567.225-.595.442c-.03.243.275.339.69.47l.175.055c.408.133.958.288 1.243.294q.323.007.899-.25 1.705-.729 2.502-1.077c.4-.176.57-.27.636-.27.065 0 .1.012.067.08-.035.07-.367.382-.878.857L8.03 9.29c-.276.257-.456.425-.522.483-.135.118-.266.216-.403.32-.4.303-.5.418-.218.775.226.286.742.667 1.25 1.01.52.35 1.01.68 1.341.895.342.222.628.324.877.324.322 0 .5-.19.658-.621.365-1.002 1.013-4.707 1.155-5.992a1.8 1.8 0 0 0-.012-.34.34.34 0 0 0-.107-.228.4.4 0 0 0-.253-.083c-.12 0-.298.037-.432.09Z" />
-            </svg>
-            <span>Enviar por Telegram</span>
-        </button>
-
-
-        <!-- Modal para solicitar el teléfono -->
-        <div class="modal fade" id="modalWhatsApp" tabindex="-1" aria-labelledby="modalWhatsAppLabel" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header bg-success text-white">
-                        <h5 class="modal-title fw-bold" id="modalWhatsAppLabel">📲 Enviar Reporte por WhatsApp</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+    <div class="modal fade modal-marca" id="modalWhatsApp" tabindex="-1" aria-labelledby="modalWhatsAppLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalWhatsAppLabel">Enviar reporte por WhatsApp</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="campo">
+                        <label for="txtTelefonoWhatsApp">Número de teléfono</label>
+                        <input type="tel" class="form-control" id="txtTelefonoWhatsApp" placeholder="Ejemplo: 593999999999" autocomplete="off">
+                        <p class="seccion-ayuda mt-2 mb-0">Incluye el código de país, sin el signo +.</p>
                     </div>
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label for="txtTelefonoWhatsApp" class="form-label fw-bold">Número de Teléfono / WhatsApp</label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
-                                <input type="tel" class="form-control" id="txtTelefonoWhatsApp" placeholder="Ejemplo: 593999999999" autocomplete="off">
-                            </div>
-                            <small class="form-text text-muted">Asegúrese de incluir el código de país sin el signo (+).</small>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-
-                        <!-- Nuevo: enviar solo filas seleccionadas -->
-                        <button type="button" class="btn btn-outline-success fw-bold" onclick="confirmarEnvioWhatsAppSeleccionadas()">
-                            <i class="bi bi-send"></i> Enviar Seleccionadas
-                        </button>
-
-                       @*  <!-- Botón original (no modificado) -->
-                        <button type="button" class="btn btn-success fw-bold" onclick="confirmarEnvioWhatsApp()">
-                            <i class="bi bi-send"></i> Enviar
-                        </button> *@
-                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="accion-link" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn-marca" onclick="confirmarEnvioWhatsAppSeleccionadas()">Enviar seleccionadas</button>
                 </div>
             </div>
         </div>
-
-
-
-        <div class="table-responsive-wrapper">
-            <table id="tblCobros" class="table table-bordered table-striped tabla-paginada"
-                   data-filas-por-pagina="6"
-                   data-contenedor-paginacion="paginadorCobro"
-                   data-etiqueta-info="infoCobro"
-                   data-buscador-input="txtBuscar">
-                <thead>
-                    <tr>
-                        <th class="text-center" style="width:40px;">
-                            <input type="checkbox" id="chkSelectAllWs" title="Seleccionar todo" />
-                        </th>
-                        <th>Fecha</th>
-                        <th>Prestatario</th>
-                        <th>Datos del Préstamo</th>
-                        <th class="text-center">Cuota</th>
-                        <th class="text-end">Monto Cobrar</th>
-                        
-                        <th class="text-end">Dias Mora</th>
-                        <th class="text-end">Monto Cuota</th>
-                        <th class="text-end">Monto Mora</th>
-                        
-                        <th class="text-center">Estado</th>
-                        <th class="text-center">Acción</th>
-                        <th class="text-center">Incluir Obs.</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var modelo in Model)
-                    {
-                        <tr>
-                            <td class="text-center">
-                                <input type="checkbox" class="chk-ws" />
-                            </td>
-                            <td>@modelo.Fecha.ToString("dd/MM/yyyy")</td>
-                            <td class="fw-bold">@modelo.Prestatario</td>
-                            <td>@modelo.DatosPrestamo</td>
-                            
-                            <td class="text-center">
-                                <span class="badge bg-secondary">@modelo.CuotaPrestamo</span>
-                            </td>
-                           
-                            
-                            <td class="text-center">
-                               
-                                 @if (modelo.DiasPorMora > 2)
-                                {
-                                    <span class="badge bg-danger text-white"> @modelo.MontoPorCobrar.ToString("C2", CultureInfo.CreateSpecificCulture("en-US"))</span>
-                                   
-                                }
-                                else
-                                {
-                                    @modelo.MontoPorCobrar.ToString("C2", CultureInfo.CreateSpecificCulture("en-US"))
-                                    
-                                }    
-                            </td>
-
-
-
-                             <td class="text-end fw-bold text-success">
-                                @modelo.DiasPorMora.ToString()
-                            </td>
-                          
-
-                            <td class="text-end fw-bold text-success">
-                             @*    @if (modelo.bstLiquidar)
-                                {
-                                    <span class="badge bg-danger text-white">@modelo.MontoCuota.ToString("C2", CultureInfo.CreateSpecificCulture("en-US"))</span>
-                                    
-                                }
-                                else
-                                {
-                                    @modelo.MontoCuota.ToString("C2", CultureInfo.CreateSpecificCulture("en-US"));
-                                } *@
-                                @modelo.MontoCuota.ToString("C2", CultureInfo.CreateSpecificCulture("en-US"))
-                                
-                            </td>
-                           
-                             <td class="text-center">
-                                @modelo.MontoPorMora.ToString("C2", CultureInfo.CreateSpecificCulture("en-US"))
-                            </td>
-                            <td class="text-center">
-                                @if (modelo.DiasPorMora > 0)
-                                {
-                                    <span class="badge bg-danger text-white">@modelo.Estado</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-warning text-dark">@modelo.Estado</span>
-                                }                                
-                            </td>
-                            
-                            <td class="text-center">
-                                <div class="d-flex flex-wrap gap-1 justify-content-center">
-                                    <a asp-action="BuscarCuotaPorCobrar" asp-controller="Cobro"
-                                       asp-route-id="@modelo.IdSolicitudDet"
-                                       class="btn btn-sm btn-success">
-                                        <span class="nav-icon">💵</span> Cobrar
-                                    </a>
-                                </div>
-                            </td>
-
-                            <td class="text-center">
-                                <input type="checkbox" class="chk-select" />
-                                <input type="hidden" class="obs-hidden" value="@modelo.Observacion" />
-                                <input type="hidden" class="idSolicitudCab-hidden" value="@modelo.IdSolicitudCab" />
-                                <input type="hidden" class="fechaSolicitudCab-hidden" value="@modelo.FechaPrestamo" />
-
-                            </td>
-                           
-                           
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Paginación -->
-        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3">
-            <div class="text-muted small" id="infoCobro">
-                Mostrando 0 - 0 de 0 registros
-            </div>
-            <nav>
-                <ul class="pagination pagination-sm justify-content-center" id="paginadorCobro"></ul>
-            </nav>
-        </div>
-
     </div>
-</div>
 
-
-<div class="modal fade" id="modalObservacion" tabindex="-1" aria-labelledby="modalObservacionLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header bg-secondary text-white">
-                <h5 class="modal-title" id="modalObservacionLabel">Observación</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-            </div>
-            <div class="modal-body">
-                <textarea id="txtModalObservacion" class="form-control" rows="6"></textarea>
-            </div>
-            <div class="modal-footer">
-                <button type="button" id="btnCancelarObservacion" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <button type="button" id="btnGuardarObservacion" class="btn btn-success">Guardar</button>
+    <div class="modal fade modal-marca" id="modalObservacion" tabindex="-1" aria-labelledby="modalObservacionLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalObservacionLabel">Observación</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <label for="txtModalObservacion" class="visually-hidden">Observación</label>
+                    <textarea id="txtModalObservacion" class="form-control" rows="6"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnCancelarObservacion" class="accion-link" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" id="btnGuardarObservacion" class="btn-marca">Guardar</button>
+                </div>
             </div>
         </div>
     </div>
-</div>
-
+}
 
 @section Scripts {
     <!-- Librerías CDN para Exportación -->

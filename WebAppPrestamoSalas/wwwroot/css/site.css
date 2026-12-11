@@ -351,6 +351,232 @@ button.accion-link {
   .resumen-cuotas { grid-template-columns: repeat(2, 1fr); }
 }
 
+/* ===== Formulario de prestamo (cabecera + cuotas) ===== */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 1.5rem;
+}
+
+.form-grid .campo {
+  margin-bottom: 1.25rem;
+}
+
+.form-grid .campo label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 0.35rem;
+}
+
+.form-grid .campo .form-control,
+.form-grid .campo .form-select {
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 0.55rem 0.75rem;
+  color: var(--color-text);
+  background-color: #fff;
+}
+
+.form-grid .campo .form-control:focus,
+.form-grid .campo .form-select:focus {
+  border-color: var(--color-primary-light);
+  box-shadow: 0 0 0 2px rgba(185, 138, 46, 0.35);
+}
+
+.seccion-form {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--color-primary);
+  margin: 0 0 1rem;
+}
+
+.seccion-ayuda {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  margin: -0.5rem 0 1rem;
+}
+
+.btn-marca--contorno {
+  background: transparent;
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+}
+
+.btn-marca--contorno:hover {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.tabla-cuotas .form-control-sm,
+.tabla-cuotas .form-select-sm {
+  min-width: 7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  color: var(--color-text);
+}
+
+.tabla-cuotas .det-obs {
+  min-width: 10rem;
+}
+
+.tabla-cuotas #filaTotales td {
+  background: transparent;
+  color: var(--color-text);
+  border-top: 2px solid var(--color-border);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 992px) {
+  .form-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 576px) {
+  .form-grid { grid-template-columns: 1fr; }
+}
+
+/* ===== Cobro de cuota ===== */
+.dato-lista .dato-mora dd {
+  color: #8f2d2d;
+  font-weight: 600;
+}
+
+.dato-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.25rem 0 2rem;
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-secondary);
+  border-radius: 8px;
+}
+
+.dato-total span:first-child {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.dato-total #lblTotalExigible {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  color: var(--color-primary);
+}
+
+.campo-prefijo {
+  display: flex;
+  align-items: stretch;
+}
+
+.campo-prefijo > span {
+  display: flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  background: #f6f8f7;
+  color: var(--color-muted);
+  border: 1px solid var(--color-border);
+  border-right: 0;
+  border-radius: 6px 0 0 6px;
+}
+
+.form-grid .campo .campo-prefijo .form-control {
+  border-radius: 0 6px 6px 0;
+}
+
+.form-grid .campo .form-control.is-valid {
+  border-color: var(--color-primary-light);
+  background-image: none;
+}
+
+.form-grid .campo .form-control.is-invalid {
+  border-color: #8f2d2d;
+  background-image: none;
+}
+
+.form-grid .campo .form-control.is-invalid:focus {
+  box-shadow: 0 0 0 2px rgba(143, 45, 45, 0.3);
+}
+
+.mensaje-error {
+  display: block;
+  color: #8f2d2d;
+  font-size: 0.85rem;
+  margin-top: 0.35rem;
+}
+
+/* ===== Barra de acciones y filtros de listado ===== */
+.barra-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.filtro-fecha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.filtro-fecha label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.filtro-fecha .buscador-tabla {
+  width: auto;
+  margin-bottom: 0;
+}
+
+.tabla-registro input[type="checkbox"] {
+  accent-color: var(--color-primary-light);
+  width: 1rem;
+  height: 1rem;
+}
+
+/* ===== Formulario de renovacion ===== */
+.form-grid .campo--doble { grid-column: span 2; }
+.form-grid .campo--ancho { grid-column: 1 / -1; }
+
+.form-grid .campo .form-control:disabled,
+.form-grid .campo .form-control[readonly],
+.form-grid .campo .form-select:disabled {
+  background-color: #f6f8f7;
+  color: var(--color-muted);
+}
+
+.btn-marca:disabled,
+.btn-marca--contorno:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.panel-colapsable {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.panel-colapsable-cuerpo {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+  padding: 1.25rem 1.25rem 0;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 576px) {
+  .form-grid .campo--doble { grid-column: auto; }
+}
+
 /* ===== Patron de formulario (registro) ===== */
 .form-registro {
   max-width: 560px;

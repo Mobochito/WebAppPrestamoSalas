@@ -3,196 +3,169 @@
     ViewData["Title"] = "Renovación de Préstamo";
 }
 
-<div class="card shadow-sm container mt-4 p-4">
-    <h4 class="display-8 fw-bold text-secondary mb-0"><i class="bi bi-arrow-repeat"></i> RENOVACION DE PRESTAMO</h4>
-    <hr />
-
-    <form id="frmRenovacion">
-        <!-- 1 Y 2. SECCIÓN: BÚSQUEDA Y SELECCIÓN DE PRÉSTAMO ACTIVO -->
-        <div class="card mb-4">
-            <div class="card-header bg-light fw-bold text-secondary">
-                1. Selección de Persona y Préstamo Activo
-            </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    
-                    <input type="hidden" id="idSolicitudCab" name="idSolicitudCab" value="@(ViewBag.IdSolicitudCab ?? 0)" />
-                    <input type="hidden" id="vista" name="vista" value="@(ViewBag.Vista ?? "")" />
-
-                    <div class="col-md-4">
-                        <label class="form-label fw-bold">Persona / Cliente</label>
-                        <select id="cbPersona" class="form-select" asp-items="ViewBag.Personas" required>
-                            <option value="">-- Seleccione Persona --</option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-8">
-                        <label class="form-label fw-bold">Préstamo Activo</label>
-                        <select id="cbPrestamoActivo" class="form-select" disabled required>
-                            <option value="">-- Seleccione Persona Primero --</option>
-                        </select>
-                    </div>
-
-
-                    <!-- Helper Contenedor Expandible -->
-                    <div class="expandable-container mb-4">
-                        <!-- Botón Toggle -->
-                        <button class="btn btn-outline-secondary w-100 d-flex justify-content-between align-items-center"
-                                type="button"
-                                data-bs-toggle="collapse"
-                                data-bs-target="#expandableContent"
-                                aria-expanded="false"
-                                aria-controls="expandableContent"
-                                id="btnExpandible"
-                                disabled>
-                            <span>Información del Préstamo Activo</span>
-                            <span class="toggle-icon">▼</span>
-                        </button>
-                        <!-- Contenido Expandible -->
-                        <div class="collapse mt-3" id="expandableContent">
-                            <div class="card card-body bg-light">
-                                <div class="row">
-
-                                    <!-- Datos Lectura del Préstamo Original -->
-                                    <div class="col-md-4">
-                                        <label class="form-label ">Monto del Préstamo ($)</label>
-                                        <input type="text" id="txtMontoAnterior" class="form-control bg-light" readonly placeholder="0.00" />
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <label class="form-label">Plazo (Cant.)</label>
-                                        <input type="number" id="txtPlazoAnterior" class="form-control" value="1" min="1" step="1" disabled required
-                                               onkeydown="return ['e','E','+','-','.',','].indexOf(event.key) === -1" />
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label">Tipo de Plazo</label>
-                                        <select id="cbTipoPlazoAnterior" class="form-select" asp-items="ViewBag.TiposPlazo" disabled required>
-                                            <option value="">-- Seleccione --</option>
-                                        </select>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <label class="form-label">Porcentaje Interés (%)</label>
-                                        <input type="text" id="txtInteres" class="form-control bg-light" readonly placeholder="0.00" />
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <label class="form-label">Fecha Emisión</label>
-                                        <input type="date" id="txtFechaAnterior" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" disabled required />
-                                    </div>
-
-                                     <div class="col-md-4">
-                                        <label class="form-label">Estado</label>
-                                        <select id="cbEstado" class="form-select" asp-items="ViewBag.EstadosCabecera" disabled required></select>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label">Procedencia Capital</label>
-                                        <select id="cbProcedenciaCapital" class="form-select" asp-items="ViewBag.ProcedenciaCapital" disabled required></select>
-                                    </div>
-
-                                    <div class="col-md-4">
-                                        <label class="form-label">Observación</label>
-                                        <input type="text" id="txtObservacionAnterior" class="form-control" placeholder="Ingrese el motivo o detalle de la renovación" disabled required />
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    
-                    
-
-                   
-                </div>
-            </div>
-        </div>
-
-        <!-- 3 Y 4. SECCIÓN: DATOS DEL PRÉSTAMO Y PARÁMETROS DE RENOVACIÓN -->
-        <div class="card mb-4">
-            <div class="card-header bg-light fw-bold text-secondary">
-                2. Datos de la Renovación
-            </div>
-            <div class="card-body">
-                <div class="row g-3">
-                  
-                    <!-- Campos Configurables de la Renovación -->
-                    <div class="col-md-4">
-                        <label class="form-label fw-bold">Fecha Renovación</label>
-                        <input type="date" id="txtFecha" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label fw-bold">Nuevo Plazo (Cant.)</label>
-                        <input type="number" id="txtPlazo" class="form-control" value="1" min="1" step="1" required
-                               onkeydown="return ['e','E','+','-','.',','].indexOf(event.key) === -1" />
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label fw-bold">Tipo de Plazo</label>
-                        <select id="cbTipoPlazo" class="form-select" asp-items="ViewBag.TiposPlazo" disabled required>
-                            <option value="">-- Seleccione --</option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-12">
-                        <label class="form-label fw-bold">Observación</label>
-                        <input type="text" id="txtObservacion" class="form-control" placeholder="Ingrese el motivo o detalle de la renovación" required />
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        
-
-        <div class="mb-4">
-            <button type="button" id="btnCalcularDetalle" class="btn btn-secondary" disabled>
-                Generar Cronograma Renovación | Cuotas
-            </button>
-        </div>
-
-        <!-- SECCIÓN: DETALLE -->
-        <h5 class="text-secondary">Detalles de cuotas</h5>
-
-        <div class="table-responsive mb-4">
-            <table class="table table-bordered table-striped" id="tblDetalles">
-                <thead class="table-dark">
-                    <tr>
-                        <th class="text-center">N°</th>
-                        <th class="text-center">Fecha de Pago</th>
-                        <th class="text-end">Capital</th>
-                        <th class="text-end">Interés</th>
-                        <th class="text-end">Monto Cuota</th>
-                        <th class="text-center">Estado</th>
-                        <th>Observación</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td colspan="7" class="text-center text-muted">Seleccione un préstamo activo y presione 'Generar Detalle' para proyectar las cuotas.</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <!-- BOTONES DE ACCIÓN -->
-        <div class="text-end">
-            @if (ViewBag.IdSolicitudCab > 0)
-            {
-                <a href="@Url.Action("Listar", "SolicitudCab")" class="btn btn-outline-secondary me-2">Cancelar</a>
-            }
-            else
-            {
-                <a href="@Url.Action("Listar", "Renovacion")" class="btn btn-outline-secondary me-2">Cancelar</a>
-            }
-            
-            <button type="button" id="btnGuardarTodo" class="btn btn-success fw-bold" disabled>
-                <i class="bi bi-check-circle"></i> Guardar Renovación
-            </button>
-        </div>
-    </form>
+<div class="page-header">
+    <div>
+        <h1>Nueva renovación</h1>
+        <p class="page-sub">Elige un préstamo activo, define el nuevo plazo y genera las cuotas</p>
+    </div>
+    @if (ViewBag.IdSolicitudCab > 0)
+    {
+        <a asp-action="Listar" asp-controller="SolicitudCab" class="accion-link">Volver a préstamos</a>
+    }
+    else
+    {
+        <a asp-action="Listar" asp-controller="Renovacion" class="accion-link">Volver a la lista</a>
+    }
 </div>
+
+<form id="frmRenovacion">
+    <input type="hidden" id="idSolicitudCab" name="idSolicitudCab" value="@(ViewBag.IdSolicitudCab ?? 0)" />
+    <input type="hidden" id="vista" name="vista" value="@(ViewBag.Vista ?? "")" />
+
+    <h2 class="seccion-form">1. Persona y préstamo activo</h2>
+    <div class="form-grid">
+        <div class="campo">
+            <label for="cbPersona">Persona</label>
+            <select id="cbPersona" class="form-select" asp-items="ViewBag.Personas" required>
+                <option value="">Seleccione una persona</option>
+            </select>
+        </div>
+
+        <div class="campo campo--doble">
+            <label for="cbPrestamoActivo">Préstamo activo</label>
+            <select id="cbPrestamoActivo" class="form-select" disabled required>
+                <option value="">Seleccione primero una persona</option>
+            </select>
+        </div>
+    </div>
+
+    <button class="btn-marca btn-marca--contorno panel-colapsable"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#expandableContent"
+            aria-expanded="false"
+            aria-controls="expandableContent"
+            id="btnExpandible"
+            disabled>
+        <span>Información del préstamo activo</span>
+        <span class="toggle-icon" aria-hidden="true">▼</span>
+    </button>
+
+    <div class="collapse" id="expandableContent">
+        <div class="panel-colapsable-cuerpo">
+            <div class="form-grid">
+                <div class="campo">
+                    <label for="txtMontoAnterior">Monto del préstamo</label>
+                    <input type="text" id="txtMontoAnterior" class="form-control" readonly placeholder="0.00" />
+                </div>
+
+                <div class="campo">
+                    <label for="txtPlazoAnterior">Plazo (cantidad)</label>
+                    <input type="number" id="txtPlazoAnterior" class="form-control" value="1" min="1" step="1" disabled required
+                           onkeydown="return ['e','E','+','-','.',','].indexOf(event.key) === -1" />
+                </div>
+
+                <div class="campo">
+                    <label for="cbTipoPlazoAnterior">Tipo de plazo</label>
+                    <select id="cbTipoPlazoAnterior" class="form-select" asp-items="ViewBag.TiposPlazo" disabled required>
+                        <option value="">Seleccione un tipo</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="txtInteres">Porcentaje de interés</label>
+                    <input type="text" id="txtInteres" class="form-control" readonly placeholder="0.00" />
+                </div>
+
+                <div class="campo">
+                    <label for="txtFechaAnterior">Fecha de emisión</label>
+                    <input type="date" id="txtFechaAnterior" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" disabled required />
+                </div>
+
+                <div class="campo">
+                    <label for="cbEstado">Estado</label>
+                    <select id="cbEstado" class="form-select" asp-items="ViewBag.EstadosCabecera" disabled required></select>
+                </div>
+
+                <div class="campo">
+                    <label for="cbProcedenciaCapital">Procedencia de capital</label>
+                    <select id="cbProcedenciaCapital" class="form-select" asp-items="ViewBag.ProcedenciaCapital" disabled required></select>
+                </div>
+
+                <div class="campo campo--doble">
+                    <label for="txtObservacionAnterior">Observación</label>
+                    <input type="text" id="txtObservacionAnterior" class="form-control" placeholder="Observación del préstamo" disabled required />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="seccion-form">2. Datos de la renovación</h2>
+    <div class="form-grid">
+        <div class="campo">
+            <label for="txtFecha">Fecha de renovación</label>
+            <input type="date" id="txtFecha" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+        </div>
+
+        <div class="campo">
+            <label for="txtPlazo">Nuevo plazo (cantidad)</label>
+            <input type="number" id="txtPlazo" class="form-control" value="1" min="1" step="1" inputmode="numeric" required
+                   onkeydown="return ['e','E','+','-','.',','].indexOf(event.key) === -1" />
+        </div>
+
+        <div class="campo">
+            <label for="cbTipoPlazo">Tipo de plazo</label>
+            <select id="cbTipoPlazo" class="form-select" asp-items="ViewBag.TiposPlazo" disabled required>
+                <option value="">Seleccione un tipo</option>
+            </select>
+        </div>
+
+        <div class="campo campo--ancho">
+            <label for="txtObservacion">Observación</label>
+            <input type="text" id="txtObservacion" class="form-control" placeholder="Motivo o detalle de la renovación" required />
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <button type="button" id="btnCalcularDetalle" class="btn-marca btn-marca--contorno" disabled>Generar cronograma de renovación</button>
+    </div>
+
+    <h2 class="seccion-form">Cuotas</h2>
+    <p class="seccion-ayuda">Selecciona un préstamo activo y genera el cronograma para proyectar las cuotas.</p>
+    <div class="table-responsive-wrapper mb-4">
+        <table class="table tabla-registro tabla-cuotas" id="tblDetalles">
+            <thead>
+                <tr>
+                    <th>N°</th>
+                    <th>Fecha de pago</th>
+                    <th class="col-num">Capital</th>
+                    <th class="col-num">Interés</th>
+                    <th class="col-num">Monto de la cuota</th>
+                    <th>Estado</th>
+                    <th>Observación</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td colspan="7" class="text-center estado-vacio">Seleccione un préstamo activo y genere el cronograma para proyectar las cuotas.</td>
+                </tr>
+            </tbody>
+            <tfoot></tfoot>
+        </table>
+    </div>
+
+    <div class="form-acciones">
+        <button type="button" id="btnGuardarTodo" class="btn-marca" disabled>Guardar renovación</button>
+        @if (ViewBag.IdSolicitudCab > 0)
+        {
+            <a asp-action="Listar" asp-controller="SolicitudCab" class="accion-link">Cancelar</a>
+        }
+        else
+        {
+            <a asp-action="Listar" asp-controller="Renovacion" class="accion-link">Cancelar</a>
+        }
+    </div>
+</form>
 
 @section Scripts {
     <script src="~/js/webapp-prestamosSalas-renovacion.js"></script>

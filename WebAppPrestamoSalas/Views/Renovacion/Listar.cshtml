@@ -3,112 +3,84 @@
     ViewBag.Title = "Listar Renovaciones";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<div class="card">
 
-
-    <div class="card-header">
-        <span class="fw-bold">📋 Listar Renovación de Préstamos</span>
-        <span class="badge bg-success ms-2">@Model.Count() registros</span>
+<div class="page-header">
+    <div>
+        <h1>Renovaciones<span class="contador-registros">@Model.Count() registros</span></h1>
+        <p class="page-sub">Renovaciones de préstamos registradas en FinanControl</p>
     </div>
-    <div class="card-body">
-
-
-
-        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
-            <a asp-action="GuardarTransaccion" asp-controller="Renovacion" class="btn btn-success">
-                <span class="nav-icon">➕</span> Crear nuevo
-            </a>
-
-            <!-- Input para buscar -->
-            <div class="col-12 col-sm-6 col-md-4">
-                <input type="text" id="txtBuscar" class="form-control form-control-sm" placeholder="🔍 Buscar en esta tabla..." />
-            </div>
-        </div>
-
-
-        <div class="table-responsive-wrapper">
-            <table class="table table-bordered table-striped tabla-paginada"
-                   data-filas-por-pagina="5"
-                   data-contenedor-paginacion="paginadorPrestamo"
-                   data-etiqueta-info="infoPrestamo"
-                   data-buscador-input="txtBuscar">
-                <thead>
-                    <tr>
-                        <th>Nº</th>
-                        <th>Fecha Préstamo</th>
-                        <th>Fecha Renovación</th>
-                        <th>Nombre</th>
-                        <th>Monto</th>
-                        <th>Plazo</th>
-                        <th>Tipo plazo</th>
-                        <th>% Interés</th>
-                        <th>Estado</th>
-                        <th>Procedencia Capital</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var modelo in Model)
-                    {
-                        <tr>
-                            <td>@modelo.Id</td>
-                            <td>@modelo.FechaSolicitud.ToString("dd/MM/yyyy")</td>
-                            <td>@modelo.FechaRenovacion.ToString("dd/MM/yyyy HH:mm")</td>
-                            <td>@modelo.Nombre</td>
-                            <td>@modelo.Monto</td>
-                            <td>@modelo.Plazo</td>
-                            <td>@modelo.TipoPlazo</td>
-                            <td>@modelo.PorcentajeInteres</td>
-                            @*  <td>@modelo.Estado</td> *@
-                            <td class="text-center">
-                                @if (modelo.Estado == "CANCELADO")
-                                {
-                                    <span class="badge bg-warning text-dark">@modelo.Estado</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-success text-white">@modelo.Estado</span>
-                                }
-                            </td>
-
-                            <td>@modelo.ProcedenciaCapital</td>
-
-                            <td class="text-center">
-                                <div class="d-flex flex-wrap gap-1 justify-content-center">
-                                    @if (modelo.Estado != "CANCELADO")
-                                    {
-                                        <a asp-action="Editar" asp-controller="SolicitudCab" asp-route-id="@modelo.Id"
-                                           class="btn btn-sm btn-primary">
-                                            <span class="nav-icon">✏️</span> Editar
-                                        </a>
-
-                                        <a asp-action="Eliminar" asp-controller="SolicitudCab" asp-route-id="@modelo.Id"
-                                           class="btn btn-sm btn-danger">
-                                            <span class="nav-icon">🗑️</span> Eliminar
-                                        </a>
-                                    }
-
-
-                                </div>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-
-
-
-        <!-- Paginación -->
-        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3">
-            <div class="text-muted small" id="infoPrestamo">
-                Mostrando 0 - 0 de 0 registros
-            </div>
-            <nav>
-                <ul class="pagination pagination-sm justify-content-center" id="paginadorPrestamo"></ul>
-            </nav>
-        </div>
-
-
-    </div>
+    <a asp-action="GuardarTransaccion" asp-controller="Renovacion" class="btn-marca text-decoration-none">Nueva renovación</a>
 </div>
+
+@if (!Model.Any())
+{
+    <div class="estado-vacio">
+        <p>Aún no hay renovaciones registradas.</p>
+        <a asp-action="GuardarTransaccion" asp-controller="Renovacion" class="btn-marca text-decoration-none">Nueva renovación</a>
+    </div>
+}
+else
+{
+    <label for="txtBuscar" class="visually-hidden">Buscar por nombre</label>
+    <input type="search" id="txtBuscar" class="buscador-tabla" placeholder="Buscar por nombre" />
+
+    <div class="table-responsive-wrapper">
+        <table class="table tabla-registro tabla-paginada"
+               data-filas-por-pagina="5"
+               data-contenedor-paginacion="paginadorPrestamo"
+               data-etiqueta-info="infoPrestamo"
+               data-buscador-input="txtBuscar">
+            <thead>
+                <tr>
+                    <th>Nº</th>
+                    <th>Fecha del préstamo</th>
+                    <th>Fecha de renovación</th>
+                    <th>Nombre</th>
+                    <th class="col-num">Monto</th>
+                    <th>Plazo</th>
+                    <th>Tipo de plazo</th>
+                    <th class="col-num">% interés</th>
+                    <th>Estado</th>
+                    <th>Procedencia de capital</th>
+                    <th class="col-acciones">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var modelo in Model)
+                {
+                    var cancelado = modelo.Estado == "CANCELADO";
+                    <tr>
+                        <td class="col-id">@modelo.Id</td>
+                        <td>@modelo.FechaSolicitud.ToString("dd/MM/yyyy")</td>
+                        <td>@modelo.FechaRenovacion.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="col-nombre">@modelo.Nombre</td>
+                        <td class="col-num">@modelo.Monto.ToString("N2")</td>
+                        <td>@modelo.Plazo</td>
+                        <td>@modelo.TipoPlazo</td>
+                        <td class="col-num">@modelo.PorcentajeInteres</td>
+                        <td>
+                            <span class="estado-etiqueta @(cancelado ? "estado-etiqueta--cancelado" : "")">@modelo.Estado</span>
+                        </td>
+                        <td>@modelo.ProcedenciaCapital</td>
+                        <td class="col-acciones col-acciones--multi">
+                            @if (!cancelado)
+                            {
+                                <a asp-action="Editar" asp-controller="SolicitudCab" asp-route-id="@modelo.Id"
+                                   class="accion-link" aria-label="Editar renovación @modelo.Id">Editar</a>
+                                <a asp-action="Eliminar" asp-controller="SolicitudCab" asp-route-id="@modelo.Id"
+                                   class="accion-link accion-link--peligro" aria-label="Eliminar renovación @modelo.Id">Eliminar</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3">
+        <div class="info-paginacion" id="infoPrestamo">Mostrando 0 - 0 de 0 registros</div>
+        <nav aria-label="Paginación de renovaciones">
+            <ul class="pagination pagination-sm paginador-marca justify-content-center mb-0" id="paginadorPrestamo"></ul>
+        </nav>
+    </div>
+}
