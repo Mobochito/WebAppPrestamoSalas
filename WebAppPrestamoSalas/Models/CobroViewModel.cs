@@ -53,6 +53,8 @@ namespace WebAppPrestamoSalas.Models
         [DataType(DataType.Currency)]
         public decimal MontoPorMora { get; set; }
 
+        public bool AplicarMora { get; set; } = true;
+
         [Display(Name = "Fecha Cobro")]
         [DataType(DataType.Date)]
         [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]

@@ -103,7 +103,8 @@ namespace WebAppPrestamoSalas.Controllers
         public IActionResult GuardarCuotaPorCobrar(CobroViewModel modelo)
         {
             // 1. Total exigible (Monto por Cobrar + Monto por Mora)
-            decimal totalExigible = modelo.MontoPorCobrar + modelo.MontoPorMora;
+            decimal moraEfectiva = modelo.AplicarMora ? modelo.MontoPorMora : 0;
+            decimal totalExigible = modelo.MontoPorCobrar + moraEfectiva;
 
             // 2. Validación en backend de la regla de negocio
             if (modelo.MontoCobro < 0)
@@ -128,15 +129,29 @@ namespace WebAppPrestamoSalas.Controllers
                 // 4. Calcular saldo final y guardar mediante la capa DA
                 modelo.Saldo = totalExigible - modelo.MontoCobro;
 
+                string nota = $"Mora condonada: ${modelo.MontoPorMora.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)} ({modelo.DiasPorMora} días de atraso)";
+                string observacion = (modelo.Observacion ?? string.Empty).Trim();
+                if (!modelo.AplicarMora && modelo.MontoPorMora > 0)
+                {
+                    if (!observacion.Contains(nota))
+                    {
+                        observacion = string.IsNullOrEmpty(observacion) ? nota : $"{observacion} | {nota}";
+                    }
+                }
+                else if (observacion.Contains(nota))
+                {
+                    observacion = observacion.Replace(" | " + nota, "").Replace(nota + " | ", "").Replace(nota, "").Trim();
+                }
+
                 CobroModel cobro = new CobroModel()
                 {
                     IdSolicitudCab = modelo.IdSolicitudCab,
                     IdSolicitudDet = modelo.IdSolicitudDet,
                     Monto = modelo.MontoCobro,
                     Fecha = modelo.FechaCobro,
-                    Observacion = modelo.Observacion,
+                    Observacion = observacion,
                     FechaRegistro = DateTime.Now,
-                    MontoPorMora = modelo.MontoPorMora,
+                    MontoPorMora = moraEfectiva,
                     DiasPorMora = modelo.DiasPorMora,
                 };
 
@@ -158,7 +173,7 @@ namespace WebAppPrestamoSalas.Controllers
                 ModelState.AddModelError(string.Empty, $"Ocurrió un error inesperado: {ex.Message}");
             }
 
-            return View(modelo);
+            return View("BuscarCuotaPorCobrar", modelo);
         }
 
         [HttpGet]

@@ -1,712 +1,141 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    bool Activo(params string[] nombres) => nombres.Any(n => string.Equals(n, controlador, StringComparison.OrdinalIgnoreCase));
+    string Clase(params string[] nombres) => Activo(nombres) ? "sidebar-link is-active" : "sidebar-link";
+    string Actual(params string[] nombres) => Activo(nombres) ? "page" : null;
+}
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - FinanControl</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/WebAppPrestamoSalas.styles.css" asp-append-version="true" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-
-    <style>
-        /* ========== ROOT ========== */
-        :root {
-            --color-bg: #eef2ef;
-            --color-surface: #ffffff;
-            --color-primary: #0c3b2c;
-            --color-primary-light: #1e7b4a;
-            --color-secondary: #b98a2e;
-            --color-text: #14221c;
-            --color-muted: #566660;
-            --color-border: #d3dcd7;
-            --font-display: 'Fraunces', Georgia, serif;
-            --font-body: 'Public Sans', 'Segoe UI', system-ui, sans-serif;
-            --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.05);
-            --shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.08);
-            --radius: 14px;
-            --transition: 0.25s ease;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            background-color: var(--color-bg);
-            color: var(--color-text);
-            font-family: var(--font-body);
-            line-height: 1.5;
-        }
-
-        /* ========== NAVBAR ========== */
-        .top-navbar {
-            background: #0c3b2c;
-            padding: 0.5rem 1rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-            position: sticky;
-            top: 0;
-            z-index: 1030;
-        }
-
-        /* ========== TOGGLER ========== */
-        .navbar-toggler {
-            border-color: rgba(255, 255, 255, 0.5) !important;
-            padding: 0.5rem 0.75rem;
-            transition: all 0.3s ease;
-        }
-
-            .navbar-toggler:hover {
-                background: rgba(255, 255, 255, 0.1);
-            }
-
-        .navbar-toggler-icon {
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255, 255, 255, 0.9)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
-            width: 1.5em;
-            height: 1.5em;
-            display: inline-block;
-            content: "";
-            background-repeat: no-repeat;
-            background-position: center;
-            background-size: 100%;
-        }
-
-        .navbar-brand-strong {
-            font-weight: 700;
-            font-size: 1.25rem;
-            letter-spacing: -0.3px;
-            color: #ffffff !important;
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-
-            .navbar-brand-strong small {
-                font-weight: 400;
-                font-size: 0.7rem;
-                opacity: 0.7;
-                letter-spacing: 0.3px;
-                background: rgba(255, 255, 255, 0.08);
-                padding: 0.2rem 0.6rem;
-                border-radius: 100px;
-            }
-
-        /* ========== ESTILOS PARA AGRUPADORES ========== */
-        .top-navbar .nav-link {
-            color: rgba(255, 255, 255, 0.85) !important;
-            font-weight: 500;
-            padding: 0.6rem 1rem;
-            border-radius: 50px;
-            transition: background var(--transition), color var(--transition);
-            font-size: 0.9rem;
-            position: relative;
-            white-space: nowrap;
-        }
-
-            .top-navbar .nav-link:hover,
-            .top-navbar .nav-link:focus {
-                background: rgba(255, 255, 255, 0.1);
-                color: #ffffff !important;
-            }
-
-            .top-navbar .nav-link.active {
-                background: rgba(255, 255, 255, 0.15);
-                color: #fff !important;
-            }
-
-        /* Flecha nativa de Bootstrap */
-        .top-navbar .dropdown-toggle::after {
-            margin-left: 0.6rem;
-            vertical-align: middle;
-            border-top-color: rgba(255, 255, 255, 0.7);
-            border-width: 0.3rem 0.3rem 0;
-            transition: transform 0.3s ease;
-        }
-
-        /* Rotar flecha cuando el dropdown está abierto */
-        .top-navbar .dropdown.show .dropdown-toggle::after {
-            transform: rotate(180deg);
-        }
-
-        .top-navbar .dropdown-menu {
-            background: var(--color-surface);
-            border: none;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow-hover);
-            padding: 0.5rem 0;
-            min-width: 200px;
-            margin-top: 0.5rem;
-        }
-
-        .top-navbar .dropdown-item {
-            color: var(--color-text);
-            font-weight: 450;
-            padding: 0.5rem 1.2rem;
-            border-radius: 6px;
-            transition: background var(--transition);
-        }
-
-            .top-navbar .dropdown-item:hover {
-                background: #eef5f2;
-                color: var(--color-primary);
-            }
-
-            .top-navbar .dropdown-item i {
-                margin-right: 0.6rem;
-                width: 1.1rem;
-                color: var(--color-primary-light);
-            }
-
-        .dropdown-divider {
-            margin: 0.3rem 0;
-            border-color: var(--color-border);
-        }
-
-        /* ========== LAYOUT PRINCIPAL ========== */
-        .app-wrapper {
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
-
-        .app-main {
-            flex: 1 0 auto;
-            padding: 2rem 1.5rem;
-            max-width: 1400px;
-            margin: 0 auto;
-            width: 100%;
-        }
-
-        /* ========== CONTENEDOR DE PÁGINAS ========== */
-        .page-content {
-            background: var(--color-surface);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow-soft);
-            padding: 2rem 1.8rem;
-            transition: box-shadow var(--transition);
-            min-height: 360px;
-        }
-
-            .page-content:hover {
-                box-shadow: var(--shadow-hover);
-            }
-
-        /* ========== ESTILOS PARA TABLAS RESPONSIVAS ========== */
-        /* Contenedor de tabla con scroll horizontal */
-        .table-responsive-wrapper {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            margin-bottom: 1.5rem;
-            border-radius: var(--radius);
-            border: 1px solid var(--color-border);
-        }
-
-            .table-responsive-wrapper table {
-                margin-bottom: 0;
-                width: 100%;
-                min-width: 600px;
-            }
-
-        /* Estilos mejorados para tablas */
-        .table-custom {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.95rem;
-        }
-
-            .table-custom thead th {
-                background: var(--color-primary);
-                color: #ffffff;
-                padding: 0.8rem 1rem;
-                font-weight: 600;
-                text-align: left;
-                border-bottom: 2px solid var(--color-primary-light);
-                white-space: nowrap;
-                position: sticky;
-                top: 0;
-                z-index: 10;
-            }
-
-            .table-custom tbody td {
-                padding: 0.7rem 1rem;
-                border-bottom: 1px solid var(--color-border);
-                vertical-align: middle;
-            }
-
-            .table-custom tbody tr:hover {
-                background: #f8fbf9;
-                transition: background 0.2s ease;
-            }
-
-            .table-custom tbody tr:last-child td {
-                border-bottom: none;
-            }
-
-        /* Badges y estados dentro de tablas */
-        .badge-status {
-            padding: 0.3rem 0.8rem;
-            border-radius: 50px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            display: inline-block;
-            text-align: center;
-        }
-
-            .badge-status.activo {
-                background: #d4edda;
-                color: #155724;
-            }
-
-            .badge-status.inactivo {
-                background: #f8d7da;
-                color: #721c24;
-            }
-
-            .badge-status.pendiente {
-                background: #fff3cd;
-                color: #856404;
-            }
-
-            .badge-status.aprobado {
-                background: #d4edda;
-                color: #155724;
-            }
-
-            .badge-status.rechazado {
-                background: #f8d7da;
-                color: #721c24;
-            }
-
-        /* ========== RESPONSIVE TABLAS ========== */
-        @@media (max-width: 991.98px) {
-            .top-navbar .navbar-collapse {
-                background: var(--color-surface);
-                border-radius: var(--radius);
-                padding: 1rem 1rem;
-                margin-top: 0.6rem;
-                box-shadow: var(--shadow-soft);
-                max-height: 80vh;
-                overflow-y: auto;
-            }
-
-            .top-navbar .navbar-nav {
-                width: 100%;
-                flex-direction: column !important;
-            }
-
-            .top-navbar .nav-item {
-                width: 100%;
-                margin: 0.1rem 0;
-            }
-
-            .top-navbar .nav-link {
-                color: var(--color-text) !important;
-                padding: 0.6rem 1rem;
-                border-radius: 8px;
-                display: flex;
-                align-items: center;
-                width: 100%;
-                white-space: normal;
-                font-size: 1rem;
-                font-weight: 600;
-                background: transparent !important;
-            }
-
-                .top-navbar .nav-link:hover,
-                .top-navbar .nav-link:focus {
-                    background: #eef5f2 !important;
-                    color: var(--color-primary) !important;
-                }
-
-                .top-navbar .nav-link .nav-icon {
-                    color: var(--color-text);
-                }
-
-                .top-navbar .nav-link:hover .nav-icon {
-                    color: var(--color-primary);
-                }
-
-            .top-navbar .dropdown-toggle::after {
-                margin-left: auto;
-                border-top-color: var(--color-text);
-            }
-
-            .top-navbar .dropdown.show .dropdown-toggle::after {
-                transform: rotate(180deg);
-            }
-
-            .top-navbar .dropdown {
-                width: 100%;
-            }
-
-            .top-navbar .dropdown-menu {
-                background: transparent;
-                box-shadow: none;
-                padding-left: 1rem;
-                padding-top: 0;
-                padding-bottom: 0;
-                margin-top: 0;
-                border-radius: 0;
-                position: static !important;
-                transform: none !important;
-                width: 100%;
-                border: none;
-            }
-
-                .top-navbar .dropdown-menu.show {
-                    display: block;
-                }
-
-            .top-navbar .dropdown-item {
-                color: var(--color-text);
-                padding: 0.5rem 1rem;
-                border-radius: 6px;
-                font-size: 0.95rem;
-            }
-
-                .top-navbar .dropdown-item:hover {
-                    background: #eef5f2;
-                }
-
-            .nav-divider-mobile {
-                display: block !important;
-                border-top: 1px solid var(--color-border);
-                margin: 0.5rem 0;
-                padding: 0;
-                width: 100%;
-            }
-
-            .badge-gold.ms-1 {
-                display: none;
-            }
-
-            .app-main {
-                padding: 1.2rem 0.8rem;
-            }
-
-            .page-content {
-                padding: 1.5rem 1rem;
-            }
-            /* ===== MEJORAS PARA TABLAS EN MÓVIL ===== */
-            .table-responsive-wrapper {
-                border-radius: 8px;
-                border: 1px solid var(--color-border);
-            }
-
-            .table-custom {
-                font-size: 0.85rem;
-                min-width: 500px;
-            }
-
-                .table-custom thead th {
-                    padding: 0.6rem 0.8rem;
-                    font-size: 0.8rem;
-                    white-space: nowrap;
-                }
-
-                .table-custom tbody td {
-                    padding: 0.5rem 0.8rem;
-                    font-size: 0.85rem;
-                }
-
-            .badge-status {
-                font-size: 0.7rem;
-                padding: 0.2rem 0.6rem;
-            }
-        }
-
-        @@media (max-width: 576px) {
-            .navbar-brand-strong {
-                font-size: 1rem;
-            }
-
-                .navbar-brand-strong small {
-                    font-size: 0.6rem;
-                    padding: 0.1rem 0.5rem;
-                }
-
-            .page-content {
-                padding: 1.2rem 0.8rem;
-            }
-
-            .top-navbar .navbar-collapse {
-                max-height: 70vh;
-            }
-
-            .top-navbar .nav-link {
-                font-size: 0.95rem;
-                padding: 0.5rem 0.8rem;
-            }
-            /* ===== TABLAS EN PANTALLAS MUY PEQUEÑAS ===== */
-            .table-custom {
-                font-size: 0.75rem;
-                min-width: 400px;
-            }
-
-                .table-custom thead th {
-                    padding: 0.4rem 0.5rem;
-                    font-size: 0.7rem;
-                }
-
-                .table-custom tbody td {
-                    padding: 0.4rem 0.5rem;
-                    font-size: 0.75rem;
-                }
-
-            .badge-status {
-                font-size: 0.6rem;
-                padding: 0.15rem 0.4rem;
-            }
-            /* Botones en tablas más pequeños en móvil */
-            .table-custom .btn {
-                font-size: 0.7rem;
-                padding: 0.2rem 0.5rem;
-            }
-        }
-
-        @@media (min-width: 768px) and (max-width: 991.98px) {
-            .top-navbar .navbar-nav {
-                flex-direction: row !important;
-                flex-wrap: wrap;
-            }
-
-            .top-navbar .nav-item {
-                width: auto;
-            }
-
-            .top-navbar .dropdown-menu {
-                position: absolute !important;
-                background: var(--color-surface);
-                box-shadow: var(--shadow-hover);
-                border-radius: var(--radius);
-                padding: 0.5rem 0;
-                width: auto;
-                min-width: 200px;
-            }
-
-            .top-navbar .dropdown-toggle::after {
-                margin-left: 0.6rem;
-            }
-
-            .top-navbar .nav-link {
-                white-space: nowrap;
-            }
-            /* Tablas en tablet */
-            .table-custom {
-                font-size: 0.9rem;
-            }
-        }
-
-        .nav-divider-mobile {
-            display: none;
-        }
-
-        /* ========== UTILIDADES ========== */
-        .text-gold {
-            color: var(--color-secondary);
-        }
-
-        .badge-gold {
-            background: var(--color-secondary);
-            color: #1e2a2e;
-            font-weight: 600;
-            padding: 0.3rem 0.7rem;
-            border-radius: 50px;
-        }
-
-        .nav-icon {
-            margin-right: 0.4rem;
-            opacity: 0.7;
-            font-size: 1.1rem;
-        }
-
-        .dropdown-item .nav-icon {
-            width: 1.5rem;
-            display: inline-block;
-        }
-
-        /* ========== CLASES PARA MEJORAR TABLAS EXISTENTES ========== */
-        /* Si ya tienes tablas con clase 'table', estas se adaptarán */
-        .table {
-            font-size: 0.95rem;
-        }
-
-            .table thead th {
-                background: var(--color-primary);
-                color: #ffffff;
-                border-bottom: 2px solid var(--color-primary-light);
-                white-space: nowrap;
-            }
-
-            .table tbody td {
-                vertical-align: middle;
-            }
-
-            .table tbody tr:hover {
-                background: #f8fbf9;
-            }
-
-        /* Scroll horizontal para cualquier tabla */
-        .table-scroll {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            border-radius: var(--radius);
-            border: 1px solid var(--color-border);
-        }
-
-            .table-scroll table {
-                min-width: 600px;
-                margin-bottom: 0;
-            }
-
-        /* Para pantallas pequeñas */
-        @@media (max-width: 576px) {
-            .table-scroll table {
-                min-width: 400px;
-            }
-
-            .table {
-                font-size: 0.8rem;
-            }
-
-                .table thead th {
-                    font-size: 0.75rem;
-                    padding: 0.4rem 0.5rem;
-                }
-
-                .table tbody td {
-                    font-size: 0.75rem;
-                    padding: 0.4rem 0.5rem;
-                }
-        }
-
-       
-    </style>
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     <div class="app-wrapper">
 
-        <!-- ========== HEADER / NAVBAR ========== -->
-        <header>
-            <nav class="navbar navbar-expand-lg top-navbar">
-                <div class="container-fluid px-2 px-lg-3">
-
-                    <!-- Brand -->
-                    <a class="navbar-brand navbar-brand-strong" asp-area="" asp-controller="Dashboard" asp-action="Index">
-                        <span style="font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em;">FinanControl</span>
-                        <small>v2</small>
-                    </a>
-
-                    <!-- Toggler -->
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                            data-bs-target="#mainNavbar" aria-controls="mainNavbar"
-                            aria-expanded="false" aria-label="Toggle navigation">
-                        <span class="navbar-toggler-icon"></span>
-                    </button>
-
-                    <!-- Menú -->
-                    <div class="collapse navbar-collapse" id="mainNavbar">
-                        <ul class="navbar-nav ms-auto align-items-lg-center flex-wrap">
-
-                            <!-- ===== GRUPO: DATOS MAESTROS ===== -->
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" id="dropdownMaestros" role="button"
-                                   data-bs-toggle="dropdown" aria-expanded="false">
-                                    <span class="nav-icon">📋</span> Datos Maestros
-                                </a>
-                                <ul class="dropdown-menu" aria-labelledby="dropdownMaestros">
-                                    <li><a class="dropdown-item" asp-controller="Persona" asp-action="Listar"><span class="nav-icon">👤</span> Personas</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Usuario" asp-action="Listar"><span class="nav-icon">🔐</span> Usuarios</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Estado" asp-action="Listar"><span class="nav-icon">🏷️</span> Estados</a></li>
-                                    <li><a class="dropdown-item" asp-controller="TipoPlazo" asp-action="Listar"><span class="nav-icon">⏳</span> Tipo Plazo</a></li>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item" asp-controller="ProcedenciaCapital" asp-action="Listar"><span class="nav-icon">🏦</span> Procedencia Capital</a></li>
-                                </ul>
-                            </li>
-
-                            <!-- ===== GRUPO: PRÉSTAMOS ===== -->
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" id="dropdownPrestamos" role="button"
-                                   data-bs-toggle="dropdown" aria-expanded="false">
-                                    <span class="nav-icon">📊</span> Préstamos
-                                </a>
-                                <ul class="dropdown-menu" aria-labelledby="dropdownPrestamos">
-                                    <li><a class="dropdown-item" asp-controller="SolicitudCab" asp-action="Listar"><span class="nav-icon">📄</span> Solicitudes</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Renovacion" asp-action="Listar"><span class="nav-icon">🔄</span> Renovación</a></li>
-                                    <li><a class="dropdown-item" asp-controller="SolicitudCab" asp-action="Abonos"><span class="nav-icon">💰</span> Abonos</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Cobro" asp-action="ListarPorCobrar"><span class="nav-icon">📥</span> Valores por cobrar</a></li>
-                                </ul>
-                            </li>
-
-                            <!-- ===== GRUPO: REPORTES ===== -->
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" id="dropdownReportes" role="button"
-                                   data-bs-toggle="dropdown" aria-expanded="false">
-                                    <span class="nav-icon">📈</span> Reportes
-                                </a>
-                                <ul class="dropdown-menu" aria-labelledby="dropdownReportes">
-                                    <li><a class="dropdown-item" asp-controller="Reporte" asp-action="ValoresPorCobrar"><span class="nav-icon">📋</span> Valores por cobrar</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Reporte" asp-action="Morosidad"><span class="nav-icon">⚠️</span> Morosidad</a></li>
-                                </ul>
-                            </li>
-
-                            <!-- Separador visual en desktop -->
-                            <li class="nav-item d-none d-lg-block">
-                                <span class="text-white-50 mx-1">|</span>
-                            </li>
-
-                            <!-- Separador visual en móvil -->
-                            <li class="nav-divider-mobile"></li>
-
-                            <!-- Enlace Home -->
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Dashboard" asp-action="Index">
-                                    <span class="nav-icon">🏠</span> Inicio
-                                </a>
-                            </li>
-
-                            <!-- Privacy -->
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Home" asp-action="Privacy">
-                                    <span class="nav-icon">🔒</span> Privacidad
-                                </a>
-                            </li>
-
-                            <!-- Badge estético (solo desktop) -->
-                            <li class="nav-item d-none d-lg-block">
-                                <span class="badge-gold ms-1">💰</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </nav>
+        <!-- ========== BARRA SUPERIOR (solo móvil) ========== -->
+        <header class="mobile-bar">
+            <button class="mobile-bar-toggle" type="button" id="sidebarToggle"
+                    aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menú">
+                <i class="bi bi-list" aria-hidden="true"></i>
+            </button>
+            <a class="mobile-bar-brand" asp-controller="Dashboard" asp-action="Index">FinanControl</a>
         </header>
 
-        <!-- ========== CONTENIDO PRINCIPAL ========== -->
-        <main class="app-main">
-            <div class="page-content">
-                @RenderBody()
+        <!-- ========== BARRA LATERAL ========== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-head">
+                <a class="sidebar-brand" asp-controller="Dashboard" asp-action="Index">
+                    <span class="sidebar-brand-name">FinanControl</span>
+                    <span class="sidebar-brand-sub">Gestión de préstamos</span>
+                </a>
+                <button class="sidebar-close" type="button" id="sidebarClose" aria-label="Cerrar menú">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
             </div>
-        </main>
 
-        <!-- ========== FOOTER ========== -->
-        <footer class="app-footer">
-            <div class="container-fluid px-3 d-flex flex-wrap justify-content-between align-items-center">
-                <span class="mb-0">
-                    &copy; 2026 <strong>FinanControl</strong> — Gestión de préstamos
-                </span>
-                <span>
-                    <a asp-controller="Home" asp-action="Privacy">Política de privacidad</a>
-                    <span class="text-muted mx-1">|</span>
-                    <span class="text-muted small">v2.0</span>
-                </span>
-            </div>
-        </footer>
+            <nav class="sidebar-nav" aria-label="Menú principal">
+                <ul class="sidebar-list sidebar-list--solo">
+                    <li>
+                        <a class="@Clase("Dashboard")" aria-current="@Actual("Dashboard")" asp-controller="Dashboard" asp-action="Index">
+                            <i class="bi bi-house" aria-hidden="true"></i><span>Inicio</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <p class="sidebar-group" id="grupoPrestamos">Préstamos</p>
+                <ul class="sidebar-list" aria-labelledby="grupoPrestamos">
+                    <li>
+                        <a class="@Clase("SolicitudCab", "SolicitudDet")" aria-current="@Actual("SolicitudCab", "SolicitudDet")" asp-controller="SolicitudCab" asp-action="Listar">
+                            <i class="bi bi-file-earmark-text" aria-hidden="true"></i><span>Solicitudes</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="@Clase("Renovacion")" aria-current="@Actual("Renovacion")" asp-controller="Renovacion" asp-action="Listar">
+                            <i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>Renovación</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="@Clase("Cobro")" aria-current="@Actual("Cobro")" asp-controller="Cobro" asp-action="ListarPorCobrar">
+                            <i class="bi bi-inbox" aria-hidden="true"></i><span>Valores por cobrar</span>
+                        </a>
+                    </li>
+                    <li>
+                        <span class="sidebar-link is-soon" aria-disabled="true">
+                            <i class="bi bi-cash-coin" aria-hidden="true"></i><span>Abonos</span><span class="soon-tag">Pronto</span>
+                        </span>
+                    </li>
+                </ul>
+
+                <p class="sidebar-group" id="grupoReportes">Reportes</p>
+                <ul class="sidebar-list" aria-labelledby="grupoReportes">
+                    <li>
+                        <span class="sidebar-link is-soon" aria-disabled="true">
+                            <i class="bi bi-clipboard-data" aria-hidden="true"></i><span>Por cobrar</span><span class="soon-tag">Pronto</span>
+                        </span>
+                    </li>
+                    <li>
+                        <span class="sidebar-link is-soon" aria-disabled="true">
+                            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>Morosidad</span><span class="soon-tag">Pronto</span>
+                        </span>
+                    </li>
+                </ul>
+
+                <p class="sidebar-group" id="grupoMaestros">Datos maestros</p>
+                <ul class="sidebar-list" aria-labelledby="grupoMaestros">
+                    <li>
+                        <a class="@Clase("Persona")" aria-current="@Actual("Persona")" asp-controller="Persona" asp-action="Listar">
+                            <i class="bi bi-people" aria-hidden="true"></i><span>Personas</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="@Clase("Usuario")" aria-current="@Actual("Usuario")" asp-controller="Usuario" asp-action="Listar">
+                            <i class="bi bi-person-lock" aria-hidden="true"></i><span>Usuarios</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="@Clase("Estado")" aria-current="@Actual("Estado")" asp-controller="Estado" asp-action="Listar">
+                            <i class="bi bi-tag" aria-hidden="true"></i><span>Estados</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="@Clase("TipoPlazo")" aria-current="@Actual("TipoPlazo")" asp-controller="TipoPlazo" asp-action="Listar">
+                            <i class="bi bi-hourglass-split" aria-hidden="true"></i><span>Tipo plazo</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="@Clase("ProcedenciaCapital")" aria-current="@Actual("ProcedenciaCapital")" asp-controller="ProcedenciaCapital" asp-action="Listar">
+                            <i class="bi bi-bank" aria-hidden="true"></i><span>Procedencia capital</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- ========== CONTENIDO PRINCIPAL ========== -->
+        <div class="app-body">
+            <main class="app-main">
+                <div class="page-content">
+                    @RenderBody()
+                </div>
+            </main>
+
+            <footer class="app-footer">
+                <span>&copy; 2026 FinanControl</span>
+                <a asp-controller="Home" asp-action="Privacy">Política de privacidad</a>
+            </footer>
+        </div>
     </div>
 
     <!-- ========== SCRIPTS ========== -->
@@ -717,31 +146,38 @@
     <script src="~/js/paginacion-global.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 
-    <!-- Script para manejar los dropdowns en móvil -->
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // En móvil, los dropdowns deben expandirse al hacer clic
-            if (window.innerWidth < 992) {
-                const dropdownToggles = document.querySelectorAll('.top-navbar .dropdown-toggle');
-                dropdownToggles.forEach(toggle => {
-                    toggle.addEventListener('click', function(e) {
-                        e.preventDefault();
-                        const dropdown = this.closest('.dropdown');
-                        const menu = dropdown.querySelector('.dropdown-menu');
+        (function () {
+            var body = document.body;
+            var toggle = document.getElementById('sidebarToggle');
+            var close = document.getElementById('sidebarClose');
+            var backdrop = document.getElementById('sidebarBackdrop');
+            var sidebar = document.getElementById('sidebar');
 
-                        // Cerrar otros dropdowns abiertos
-                        document.querySelectorAll('.top-navbar .dropdown-menu.show').forEach(m => {
-                            if (m !== menu) {
-                                m.classList.remove('show');
-                            }
-                        });
-
-                        // Toggle del dropdown actual
-                        menu.classList.toggle('show');
-                    });
-                });
+            function abrir() {
+                body.classList.add('sidebar-open');
+                toggle.setAttribute('aria-expanded', 'true');
+                var primero = sidebar.querySelector('a.sidebar-link');
+                if (primero) primero.focus();
             }
-        });
+
+            function cerrar(devolverFoco) {
+                if (!body.classList.contains('sidebar-open')) return;
+                body.classList.remove('sidebar-open');
+                toggle.setAttribute('aria-expanded', 'false');
+                if (devolverFoco) toggle.focus();
+            }
+
+            toggle.addEventListener('click', abrir);
+            close.addEventListener('click', function () { cerrar(true); });
+            backdrop.addEventListener('click', function () { cerrar(false); });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') cerrar(true);
+            });
+            window.matchMedia('(min-width: 992px)').addEventListener('change', function (e) {
+                if (e.matches) cerrar(false);
+            });
+        })();
     </script>
 </body>
 </html>

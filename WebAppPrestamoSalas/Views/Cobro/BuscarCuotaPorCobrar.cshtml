@@ -13,7 +13,8 @@
     <a asp-action="ListarPorCobrar" asp-controller="Cobro" class="accion-link">Volver a la lista</a>
 </div>
 
-<form id="formCobro" asp-action="GuardarCuotaPorCobrar" asp-controller="Cobro" method="post">
+<form id="formCobro" asp-action="GuardarCuotaPorCobrar" asp-controller="Cobro" method="post"
+      data-cuota="@Model.MontoPorCobrarJS" data-mora="@Model.MontoPorMoraJS" data-dias="@Model.DiasPorMora">
     <div asp-validation-summary="ModelOnly" class="mensaje-error mb-3"></div>
 
     <input type="hidden" asp-for="IdSolicitudDet" />
@@ -62,15 +63,22 @@
             <dt>Días de mora</dt>
             <dd>@Model.DiasPorMora</dd>
         </div>
-        <div class="@(hayMora ? "dato-mora" : "")">
+        <div id="bloqueMora" class="@(hayMora ? "dato-mora" : "") @(hayMora && !Model.AplicarMora ? "mora-omitida" : "")">
             <dt>Monto de mora</dt>
             <dd>$@Model.MontoPorMora.ToString("N2")</dd>
+            @if (hayMora)
+            {
+                <div class="form-check form-switch interruptor-mora">
+                    <input asp-for="AplicarMora" class="form-check-input" type="checkbox" role="switch" id="chkAplicarMora" />
+                    <label class="form-check-label" for="chkAplicarMora" id="lblEstadoMora">@(Model.AplicarMora ? "Mora aplicada" : "Mora condonada")</label>
+                </div>
+            }
         </div>
     </dl>
 
     <div class="dato-total">
         <span>Total a cobrar</span>
-        <span id="lblTotalExigible">$@((Model.MontoPorCobrar + Model.MontoPorMora).ToString("N2"))</span>
+        <span id="lblTotalExigible">$@((Model.MontoPorCobrar + (Model.AplicarMora ? Model.MontoPorMora : 0)).ToString("N2"))</span>
     </div>
 
     <h2 class="seccion-form">Datos del cobro</h2>
@@ -116,5 +124,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script src="~/js/webapp-prestamosSalas-cobroCuota.js"></script>
+    <script src="~/js/webapp-prestamosSalas-cobroCuota.js" asp-append-version="true"></script>
 }
