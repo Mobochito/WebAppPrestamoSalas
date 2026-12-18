@@ -7,6 +7,7 @@ namespace WebAppPrestamoSalas.Controllers
     public class PersonaController : Controller
     {
         PersonaDA _datos = new PersonaDA();
+
         public IActionResult Listar()
         {
             var oLista = _datos.Listar();
@@ -23,66 +24,183 @@ namespace WebAppPrestamoSalas.Controllers
         {
             if (!ModelState.IsValid)
             {
-                return View();
+                if (EsSolicitudFetch())
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Verifique los datos ingresados.",
+                        errors = ObtenerErroresModelState()
+                    });
+                }
+
+                TempData["MensajeError"] = "Verifique los datos ingresados.";
+                return View(objeto);
             }
+
             var respuesta = _datos.Guardar(objeto);
             if (respuesta)
             {
+                TempData["MensajeSuccess"] = "Registro guardado correctamente.";
+
+                if (EsSolicitudFetch())
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        message = "Registro guardado correctamente.",
+                        redirectToUrl = Url.Action("Listar", "Persona")
+                    });
+                }
+
                 return RedirectToAction("Listar");
             }
             else
             {
-                return View(objeto);
-            }
-        }
-        [HttpGet]
-        public IActionResult Editar(int Id)
-        {
-            var oPersona = _datos.Obtener(Id);
-            return View(oPersona);
-        }
-        [HttpPost]
-        public IActionResult Editar(PersonaModel objeto)
-        {
-            if (!ModelState.IsValid)
-            {
-                return View();
-            }
-            var respuesta = _datos.Editar(objeto);
-            if (respuesta)
-            {
-                return RedirectToAction("Listar");
-            }
-            else
-            {
+                if (EsSolicitudFetch())
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "No se pudo guardar el registro."
+                    });
+                }
+
+                TempData["MensajeError"] = "No se pudo guardar el registro.";
                 return View(objeto);
             }
         }
 
         [HttpGet]
-        public IActionResult ELiminar(int Id)
+        public IActionResult Editar(int Id)
         {
-            //var repo = new PersonaDA(); // o la clase/servicio que uses
-            var persona = _datos.Obtener(Id); // debe devolver Model o null
-            if (persona == null) return NotFound();
-            return View(persona);
+            var oPersona = _datos.Obtener(Id);
+            if (oPersona == null || oPersona.Id == 0) return NotFound();
+            return View(oPersona);
         }
+
         [HttpPost]
-        public IActionResult Eliminar(PersonaModel objeto)
+        public IActionResult Editar(PersonaModel objeto)
         {
             if (!ModelState.IsValid)
             {
-                return View();
+                if (EsSolicitudFetch())
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Verifique los datos ingresados.",
+                        errors = ObtenerErroresModelState()
+                    });
+                }
+
+                TempData["MensajeError"] = "Verifique los datos ingresados.";
+                return View(objeto);
             }
-            var respuesta = _datos.Eliminar(objeto.Id);
+
+            var respuesta = _datos.Editar(objeto);
             if (respuesta)
             {
+                TempData["MensajeSuccess"] = "Registro actualizado correctamente.";
+
+                if (EsSolicitudFetch())
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        message = "Registro actualizado correctamente.",
+                        redirectToUrl = Url.Action("Listar", "Persona")
+                    });
+                }
+
                 return RedirectToAction("Listar");
             }
             else
             {
+                if (EsSolicitudFetch())
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "No se pudo actualizar el registro."
+                    });
+                }
+
+                TempData["MensajeError"] = "No se pudo actualizar el registro.";
                 return View(objeto);
             }
+        }
+
+        [HttpGet]
+        public IActionResult Eliminar(int Id)
+        {
+            var persona = _datos.Obtener(Id);
+            if (persona == null || persona.Id == 0) return NotFound();
+            return View(persona);
+        }
+
+        [HttpPost]
+        public IActionResult Eliminar(PersonaModel objeto)
+        {
+            if (objeto.Id <= 0)
+            {
+                if (EsSolicitudFetch())
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Registro no válido para eliminar."
+                    });
+                }
+
+                TempData["MensajeError"] = "Registro no válido para eliminar.";
+                return View(objeto);
+            }
+
+            var respuesta = _datos.Eliminar(objeto.Id);
+            if (respuesta)
+            {
+                TempData["MensajeSuccess"] = "Registro eliminado correctamente.";
+
+                if (EsSolicitudFetch())
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        message = "Registro eliminado correctamente.",
+                        redirectToUrl = Url.Action("Listar", "Persona")
+                    });
+                }
+
+                return RedirectToAction("Listar");
+            }
+            else
+            {
+                if (EsSolicitudFetch())
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "No se pudo eliminar el registro."
+                    });
+                }
+
+                TempData["MensajeError"] = "No se pudo eliminar el registro.";
+                return View(objeto);
+            }
+        }
+
+        private bool EsSolicitudFetch()
+        {
+            return string.Equals(Request.Headers["X-Requested-With"], "Fetch", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private List<string> ObtenerErroresModelState()
+        {
+            return ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage) ? "Dato inválido." : e.ErrorMessage)
+                .ToList();
         }
     }
 }

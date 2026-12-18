@@ -732,6 +732,7 @@ button.accion-link {
   --radius: 14px;
   --transition: 0.25s ease;
   --sidebar-w: 248px;
+  --sidebar-collapsed-w: 72px;
   --sidebar-bg: #0c3b2c;
   --sidebar-bg-deep: #082a1f;
 }
@@ -763,13 +764,21 @@ body {
   overflow-x: hidden;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  transition: width 0.24s ease;
 }
 
 .sidebar-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  gap: 0.5rem;
   padding: 1.5rem 1.25rem 1.25rem 1.5rem;
+}
+
+.sidebar-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .sidebar-brand {
@@ -806,6 +815,24 @@ body {
   font-size: 1.1rem;
   padding: 0.25rem 0.4rem;
   border-radius: 6px;
+}
+
+.sidebar-collapse-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  background: none;
+  border: 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 1.05rem;
+  border-radius: 6px;
+}
+
+.sidebar-collapse-toggle:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
 }
 
 .sidebar-nav {
@@ -863,6 +890,7 @@ a.sidebar-link:hover {
 
 .sidebar-link:focus-visible,
 .sidebar-close:focus-visible,
+.sidebar-collapse-toggle:focus-visible,
 .mobile-bar-toggle:focus-visible,
 .app-footer a:focus-visible {
   outline: 2px solid var(--color-secondary);
@@ -936,6 +964,56 @@ a.sidebar-link:hover {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  transition: margin-left 0.24s ease;
+}
+
+@media (min-width: 992px) {
+  html.sidebar-collapsed .sidebar {
+    width: var(--sidebar-collapsed-w);
+  }
+
+  html.sidebar-collapsed .app-body {
+    margin-left: var(--sidebar-collapsed-w);
+  }
+
+  html.sidebar-collapsed .sidebar-head {
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+    justify-content: center;
+  }
+
+  html.sidebar-collapsed .sidebar-brand {
+    display: none;
+  }
+
+  html.sidebar-collapsed .sidebar-group {
+    display: none;
+  }
+
+  html.sidebar-collapsed .sidebar-list--solo {
+    margin-top: 0.8rem;
+  }
+
+  html.sidebar-collapsed .sidebar-link {
+    margin-left: 0.45rem;
+    margin-right: 0.45rem;
+    padding: 0.65rem 0;
+    justify-content: center;
+    border-radius: 10px;
+  }
+
+  html.sidebar-collapsed .sidebar-link > span {
+    display: none;
+  }
+
+  html.sidebar-collapsed .sidebar-link.is-active::before,
+  html.sidebar-collapsed .sidebar-link.is-active::after {
+    display: none;
+  }
+
+  html.sidebar-collapsed .sidebar-link .bi {
+    font-size: 1.1rem;
+  }
 }
 
 .app-main {
@@ -1139,6 +1217,10 @@ a.sidebar-link:hover {
     display: block;
   }
 
+  .sidebar-collapse-toggle {
+    display: none;
+  }
+
   .sidebar-open .sidebar {
     transform: translateX(0);
     visibility: visible;
@@ -1259,6 +1341,7 @@ a.sidebar-link:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
+  .app-body,
   .sidebar-backdrop,
   .sidebar-link {
     transition: none !important;

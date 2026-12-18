@@ -4,63 +4,227 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
+<div id="mensajesTipoPlazo">
+    @if (TempData["MensajeSuccess"] != null)
+    {
+        <div class="alert alert-success" role="alert">
+            @TempData["MensajeSuccess"]
+        </div>
+    }
+
+    @if (TempData["MensajeError"] != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @TempData["MensajeError"]
+        </div>
+    }
+</div>
+
 <div class="page-header">
     <div>
         <h1>Tipos de plazo<span class="contador-registros">@Model.Count() registros</span></h1>
         <p class="page-sub">Frecuencias de pago disponibles para los préstamos</p>
     </div>
-    <a asp-action="Guardar" asp-controller="TipoPlazo" class="btn-marca text-decoration-none">Nuevo tipo de plazo</a>
+    <button type="button" class="btn-marca" data-bs-toggle="modal" data-bs-target="#modalNuevoTipoPlazo">
+        Nuevo tipo de plazo
+    </button>
 </div>
 
-@if (!Model.Any())
-{
-    <div class="estado-vacio">
-        <p>Aún no hay tipos de plazo registrados.</p>
-        <a asp-action="Guardar" asp-controller="TipoPlazo" class="btn-marca text-decoration-none">Nuevo tipo de plazo</a>
-    </div>
-}
-else
-{
-    <label for="txtBuscar" class="visually-hidden">Buscar por nombre</label>
-    <input type="search" id="txtBuscar" class="buscador-tabla" placeholder="Buscar por nombre" />
+<div id="tipoPlazoListadoContenido">
+    @if (!Model.Any())
+    {
+        <div class="estado-vacio">
+            <p>Aún no hay tipos de plazo registrados.</p>
+            <button type="button" class="btn-marca" data-bs-toggle="modal" data-bs-target="#modalNuevoTipoPlazo">
+                Nuevo tipo de plazo
+            </button>
+        </div>
+    }
+    else
+    {
+        <label for="txtBuscar" class="visually-hidden">Buscar por nombre</label>
+        <input type="search" id="txtBuscar" class="buscador-tabla" placeholder="Buscar por nombre" />
 
-    <div class="table-responsive-wrapper">
-        <table class="table tabla-registro tabla-paginada"
-               data-filas-por-pagina="5"
-               data-contenedor-paginacion="paginadorTipoPlazo"
-               data-etiqueta-info="infoTipoPlazo"
-               data-buscador-input="txtBuscar">
-            <thead>
-                <tr>
-                    <th>Id</th>
-                    <th>Nombre</th>
-                    <th>Días</th>
-                    <th class="col-acciones">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var modelo in Model)
-                {
+        <div class="table-responsive-wrapper">
+            <table class="table tabla-registro tabla-paginada"
+                   data-filas-por-pagina="5"
+                   data-contenedor-paginacion="paginadorTipoPlazo"
+                   data-etiqueta-info="infoTipoPlazo"
+                   data-buscador-input="txtBuscar">
+                <thead>
                     <tr>
-                        <td class="col-id">@modelo.Id</td>
-                        <td class="col-nombre">@modelo.Nombre</td>
-                        <td class="col-id">@modelo.CantidadDias</td>
-                        <td class="col-acciones">
-                            <a asp-action="Editar" asp-controller="TipoPlazo" asp-route-id="@modelo.Id"
-                               class="accion-link" aria-label="Editar @modelo.Nombre">Editar</a>
-                            <a asp-action="Eliminar" asp-controller="TipoPlazo" asp-route-id="@modelo.Id"
-                               class="accion-link accion-link--peligro" aria-label="Eliminar @modelo.Nombre">Eliminar</a>
-                        </td>
+                        <th>Id</th>
+                        <th>Nombre</th>
+                        <th>Días</th>
+                        <th class="col-acciones">Acciones</th>
                     </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+                </thead>
+                <tbody>
+                    @foreach (var modelo in Model)
+                    {
+                        <tr>
+                            <td class="col-id">@modelo.Id</td>
+                            <td class="col-nombre">@modelo.Nombre</td>
+                            <td class="col-id">@modelo.CantidadDias</td>
+                            <td class="col-acciones">
+                                <button type="button" class="accion-link btn btn-link p-0 text-decoration-none js-abrir-editar"
+                                        data-bs-toggle="modal" data-bs-target="#modalEditarTipoPlazo"
+                                        data-id="@modelo.Id" data-nombre="@modelo.Nombre" data-dias="@modelo.CantidadDias"
+                                        aria-label="Editar @modelo.Nombre">
+                                    Editar
+                                </button>
+                                <button type="button" class="accion-link accion-link--peligro btn btn-link p-0 text-decoration-none js-abrir-eliminar"
+                                        data-bs-toggle="modal" data-bs-target="#modalEliminarTipoPlazo"
+                                        data-id="@modelo.Id" data-nombre="@modelo.Nombre" data-dias="@modelo.CantidadDias"
+                                        aria-label="Eliminar @modelo.Nombre">
+                                    Eliminar
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
 
-    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3">
-        <div class="info-paginacion" id="infoTipoPlazo">Mostrando 0 - 0 de 0 registros</div>
-        <nav aria-label="Paginación de tipos de plazo">
-            <ul class="pagination pagination-sm paginador-marca justify-content-center mb-0" id="paginadorTipoPlazo"></ul>
-        </nav>
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3">
+            <div class="info-paginacion" id="infoTipoPlazo">Mostrando 0 - 0 de 0 registros</div>
+            <nav aria-label="Paginación de tipos de plazo">
+                <ul class="pagination pagination-sm paginador-marca justify-content-center mb-0" id="paginadorTipoPlazo"></ul>
+            </nav>
+        </div>
+    }
+</div>
+
+<div class="modal fade modal-marca" id="modalNuevoTipoPlazo" tabindex="-1" aria-labelledby="modalNuevoTipoPlazoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalNuevoTipoPlazoLabel">Nuevo tipo de plazo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form asp-action="Guardar" asp-controller="TipoPlazo" method="post" class="form-registro" id="formNuevoTipoPlazo">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="alert alert-danger d-none" id="errorNuevoTipoPlazo" role="alert"></div>
+                    <div class="campo">
+                        <label for="nuevoTipoPlazoNombre">Nombre</label>
+                        <input id="nuevoTipoPlazoNombre" name="Nombre" type="text" class="form-control" maxlength="100" required>
+                    </div>
+                    <div class="campo">
+                        <label for="nuevoTipoPlazoDias">Días</label>
+                        <input id="nuevoTipoPlazoDias" name="CantidadDias" type="number" class="form-control" inputmode="numeric" min="1" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="accion-link" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-marca">Guardar</button>
+                </div>
+            </form>
+        </div>
     </div>
+</div>
+
+<div class="modal fade modal-marca" id="modalEditarTipoPlazo" tabindex="-1" aria-labelledby="modalEditarTipoPlazoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalEditarTipoPlazoLabel">Editar tipo de plazo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form asp-action="Editar" asp-controller="TipoPlazo" method="post" class="form-registro" id="formEditarTipoPlazo">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" id="editarTipoPlazoId" />
+                <div class="modal-body">
+                    <div class="alert alert-danger d-none" id="errorEditarTipoPlazo" role="alert"></div>
+                    <div class="campo">
+                        <label for="editarTipoPlazoNombre">Nombre</label>
+                        <input id="editarTipoPlazoNombre" name="Nombre" type="text" class="form-control" maxlength="100" required>
+                    </div>
+                    <div class="campo">
+                        <label for="editarTipoPlazoDias">Días</label>
+                        <input id="editarTipoPlazoDias" name="CantidadDias" type="number" class="form-control" inputmode="numeric" min="1" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="accion-link" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-marca">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade modal-marca" id="modalEliminarTipoPlazo" tabindex="-1" aria-labelledby="modalEliminarTipoPlazoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalEliminarTipoPlazoLabel">Eliminar tipo de plazo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form asp-action="Eliminar" asp-controller="TipoPlazo" method="post" class="form-registro" id="formEliminarTipoPlazo">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" id="eliminarTipoPlazoId" />
+                <input type="hidden" name="Nombre" id="eliminarTipoPlazoNombreHidden" />
+                <input type="hidden" name="CantidadDias" id="eliminarTipoPlazoDiasHidden" />
+                <div class="modal-body">
+                    <div class="alert alert-danger d-none" id="errorEliminarTipoPlazo" role="alert"></div>
+                    <div class="aviso-eliminar" role="alert">
+                        <p>¿Eliminar el tipo de plazo <strong id="eliminarTipoPlazoNombre"></strong> (<span id="eliminarTipoPlazoDias"></span> días)?</p>
+                        <p class="aviso-detalle">Esta acción no se puede deshacer.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="accion-link" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-peligro">Eliminar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/crud-modal-fetch.js"></script>
+    <script>
+        initCrudModalList({
+            messageContainerId: 'mensajesTipoPlazo',
+            listUrl: '@Url.Action("Listar", "TipoPlazo")',
+            listContainerId: 'tipoPlazoListadoContenido',
+            forms: [
+                { formId: 'formNuevoTipoPlazo', errorId: 'errorNuevoTipoPlazo' },
+                { formId: 'formEditarTipoPlazo', errorId: 'errorEditarTipoPlazo' },
+                { formId: 'formEliminarTipoPlazo', errorId: 'errorEliminarTipoPlazo' }
+            ],
+            modals: [
+                {
+                    modalId: 'modalNuevoTipoPlazo',
+                    errorId: 'errorNuevoTipoPlazo',
+                    resetFormId: 'formNuevoTipoPlazo',
+                    focusId: 'nuevoTipoPlazoNombre'
+                },
+                {
+                    modalId: 'modalEditarTipoPlazo',
+                    errorId: 'errorEditarTipoPlazo',
+                    focusId: 'editarTipoPlazoNombre',
+                    selectOnFocus: true,
+                    showMap: [
+                        { dataAttr: 'id', targetId: 'editarTipoPlazoId', mode: 'value' },
+                        { dataAttr: 'nombre', targetId: 'editarTipoPlazoNombre', mode: 'value' },
+                        { dataAttr: 'dias', targetId: 'editarTipoPlazoDias', mode: 'value' }
+                    ]
+                },
+                {
+                    modalId: 'modalEliminarTipoPlazo',
+                    errorId: 'errorEliminarTipoPlazo',
+                    showMap: [
+                        { dataAttr: 'id', targetId: 'eliminarTipoPlazoId', mode: 'value' },
+                        { dataAttr: 'nombre', targetId: 'eliminarTipoPlazoNombre', mode: 'text' },
+                        { dataAttr: 'dias', targetId: 'eliminarTipoPlazoDias', mode: 'text' },
+                        { dataAttr: 'nombre', targetId: 'eliminarTipoPlazoNombreHidden', mode: 'value' },
+                        { dataAttr: 'dias', targetId: 'eliminarTipoPlazoDiasHidden', mode: 'value' }
+                    ]
+                }
+            ]
+        });
+    </script>
 }

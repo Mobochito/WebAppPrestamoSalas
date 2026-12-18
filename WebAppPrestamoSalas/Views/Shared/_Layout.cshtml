@@ -10,6 +10,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - FinanControl</title>
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('fc-sidebar-collapsed') === '1') {
+                    document.documentElement.classList.add('sidebar-collapsed');
+                }
+            } catch (_) { }
+        })();
+    </script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
@@ -39,15 +48,21 @@
                     <span class="sidebar-brand-name">FinanControl</span>
                     <span class="sidebar-brand-sub">Gestión de préstamos</span>
                 </a>
-                <button class="sidebar-close" type="button" id="sidebarClose" aria-label="Cerrar menú">
-                    <i class="bi bi-x-lg" aria-hidden="true"></i>
-                </button>
+                <div class="sidebar-head-actions">
+                    <button class="sidebar-collapse-toggle" type="button" id="sidebarCollapseToggle"
+                            aria-controls="sidebar" aria-expanded="true" aria-label="Contraer menú" title="Contraer menú">
+                        <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+                    </button>
+                    <button class="sidebar-close" type="button" id="sidebarClose" aria-label="Cerrar menú">
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+                    </button>
+                </div>
             </div>
 
             <nav class="sidebar-nav" aria-label="Menú principal">
                 <ul class="sidebar-list sidebar-list--solo">
                     <li>
-                        <a class="@Clase("Dashboard")" aria-current="@Actual("Dashboard")" asp-controller="Dashboard" asp-action="Index">
+                        <a class="@Clase("Dashboard")" aria-current="@Actual("Dashboard")" asp-controller="Dashboard" asp-action="Index" title="Inicio">
                             <i class="bi bi-house" aria-hidden="true"></i><span>Inicio</span>
                         </a>
                     </li>
@@ -56,22 +71,22 @@
                 <p class="sidebar-group" id="grupoPrestamos">Préstamos</p>
                 <ul class="sidebar-list" aria-labelledby="grupoPrestamos">
                     <li>
-                        <a class="@Clase("SolicitudCab", "SolicitudDet")" aria-current="@Actual("SolicitudCab", "SolicitudDet")" asp-controller="SolicitudCab" asp-action="Listar">
+                        <a class="@Clase("SolicitudCab", "SolicitudDet")" aria-current="@Actual("SolicitudCab", "SolicitudDet")" asp-controller="SolicitudCab" asp-action="Listar" title="Solicitudes">
                             <i class="bi bi-file-earmark-text" aria-hidden="true"></i><span>Solicitudes</span>
                         </a>
                     </li>
                     <li>
-                        <a class="@Clase("Renovacion")" aria-current="@Actual("Renovacion")" asp-controller="Renovacion" asp-action="Listar">
+                        <a class="@Clase("Renovacion")" aria-current="@Actual("Renovacion")" asp-controller="Renovacion" asp-action="Listar" title="Renovación">
                             <i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>Renovación</span>
                         </a>
                     </li>
                     <li>
-                        <a class="@Clase("Cobro")" aria-current="@Actual("Cobro")" asp-controller="Cobro" asp-action="ListarPorCobrar">
+                        <a class="@Clase("Cobro")" aria-current="@Actual("Cobro")" asp-controller="Cobro" asp-action="ListarPorCobrar" title="Valores por cobrar">
                             <i class="bi bi-inbox" aria-hidden="true"></i><span>Valores por cobrar</span>
                         </a>
                     </li>
                     <li>
-                        <span class="sidebar-link is-soon" aria-disabled="true">
+                        <span class="sidebar-link is-soon" aria-disabled="true" title="Abonos (Pronto)">
                             <i class="bi bi-cash-coin" aria-hidden="true"></i><span>Abonos</span><span class="soon-tag">Pronto</span>
                         </span>
                     </li>
@@ -80,12 +95,12 @@
                 <p class="sidebar-group" id="grupoReportes">Reportes</p>
                 <ul class="sidebar-list" aria-labelledby="grupoReportes">
                     <li>
-                        <span class="sidebar-link is-soon" aria-disabled="true">
+                        <span class="sidebar-link is-soon" aria-disabled="true" title="Por cobrar (Pronto)">
                             <i class="bi bi-clipboard-data" aria-hidden="true"></i><span>Por cobrar</span><span class="soon-tag">Pronto</span>
                         </span>
                     </li>
                     <li>
-                        <span class="sidebar-link is-soon" aria-disabled="true">
+                        <span class="sidebar-link is-soon" aria-disabled="true" title="Morosidad (Pronto)">
                             <i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>Morosidad</span><span class="soon-tag">Pronto</span>
                         </span>
                     </li>
@@ -94,27 +109,27 @@
                 <p class="sidebar-group" id="grupoMaestros">Datos maestros</p>
                 <ul class="sidebar-list" aria-labelledby="grupoMaestros">
                     <li>
-                        <a class="@Clase("Persona")" aria-current="@Actual("Persona")" asp-controller="Persona" asp-action="Listar">
+                        <a class="@Clase("Persona")" aria-current="@Actual("Persona")" asp-controller="Persona" asp-action="Listar" title="Personas">
                             <i class="bi bi-people" aria-hidden="true"></i><span>Personas</span>
                         </a>
                     </li>
                     <li>
-                        <a class="@Clase("Usuario")" aria-current="@Actual("Usuario")" asp-controller="Usuario" asp-action="Listar">
+                        <a class="@Clase("Usuario")" aria-current="@Actual("Usuario")" asp-controller="Usuario" asp-action="Listar" title="Usuarios">
                             <i class="bi bi-person-lock" aria-hidden="true"></i><span>Usuarios</span>
                         </a>
                     </li>
                     <li>
-                        <a class="@Clase("Estado")" aria-current="@Actual("Estado")" asp-controller="Estado" asp-action="Listar">
+                        <a class="@Clase("Estado")" aria-current="@Actual("Estado")" asp-controller="Estado" asp-action="Listar" title="Estados">
                             <i class="bi bi-tag" aria-hidden="true"></i><span>Estados</span>
                         </a>
                     </li>
                     <li>
-                        <a class="@Clase("TipoPlazo")" aria-current="@Actual("TipoPlazo")" asp-controller="TipoPlazo" asp-action="Listar">
+                        <a class="@Clase("TipoPlazo")" aria-current="@Actual("TipoPlazo")" asp-controller="TipoPlazo" asp-action="Listar" title="Tipo plazo">
                             <i class="bi bi-hourglass-split" aria-hidden="true"></i><span>Tipo plazo</span>
                         </a>
                     </li>
                     <li>
-                        <a class="@Clase("ProcedenciaCapital")" aria-current="@Actual("ProcedenciaCapital")" asp-controller="ProcedenciaCapital" asp-action="Listar">
+                        <a class="@Clase("ProcedenciaCapital")" aria-current="@Actual("ProcedenciaCapital")" asp-controller="ProcedenciaCapital" asp-action="Listar" title="Procedencia capital">
                             <i class="bi bi-bank" aria-hidden="true"></i><span>Procedencia capital</span>
                         </a>
                     </li>
@@ -153,6 +168,35 @@
             var close = document.getElementById('sidebarClose');
             var backdrop = document.getElementById('sidebarBackdrop');
             var sidebar = document.getElementById('sidebar');
+            var collapseToggle = document.getElementById('sidebarCollapseToggle');
+            var root = document.documentElement;
+            var collapseStateKey = 'fc-sidebar-collapsed';
+            var mqDesktop = window.matchMedia('(min-width: 992px)');
+
+            function syncCollapseToggle() {
+                if (!collapseToggle) return;
+                var expandido = !root.classList.contains('sidebar-collapsed');
+                collapseToggle.setAttribute('aria-expanded', expandido ? 'true' : 'false');
+                collapseToggle.setAttribute('aria-label', expandido ? 'Contraer menú' : 'Expandir menú');
+                collapseToggle.setAttribute('title', expandido ? 'Contraer menú' : 'Expandir menú');
+            }
+
+            function setCollapsed(colapsado, persistir) {
+                root.classList.toggle('sidebar-collapsed', colapsado);
+                syncCollapseToggle();
+                if (!persistir) return;
+                try {
+                    localStorage.setItem(collapseStateKey, colapsado ? '1' : '0');
+                } catch (_) { }
+            }
+
+            (function initCollapsedState() {
+                var colapsado = false;
+                try {
+                    colapsado = localStorage.getItem(collapseStateKey) === '1';
+                } catch (_) { }
+                setCollapsed(colapsado, false);
+            })();
 
             function abrir() {
                 body.classList.add('sidebar-open');
@@ -171,12 +215,24 @@
             toggle.addEventListener('click', abrir);
             close.addEventListener('click', function () { cerrar(true); });
             backdrop.addEventListener('click', function () { cerrar(false); });
+
+            if (collapseToggle) {
+                collapseToggle.addEventListener('click', function () {
+                    if (!mqDesktop.matches) return;
+                    setCollapsed(!root.classList.contains('sidebar-collapsed'), true);
+                });
+            }
+
             document.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape') cerrar(true);
             });
-            window.matchMedia('(min-width: 992px)').addEventListener('change', function (e) {
+
+            mqDesktop.addEventListener('change', function (e) {
+                syncCollapseToggle();
                 if (e.matches) cerrar(false);
             });
+
+            syncCollapseToggle();
         })();
     </script>
 </body>

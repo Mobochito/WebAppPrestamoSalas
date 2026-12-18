@@ -4,63 +4,228 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
+<div id="mensajesEstado">
+    @if (TempData["MensajeSuccess"] != null)
+    {
+        <div class="alert alert-success" role="alert">
+            @TempData["MensajeSuccess"]
+        </div>
+    }
+
+    @if (TempData["MensajeError"] != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @TempData["MensajeError"]
+        </div>
+    }
+</div>
+
 <div class="page-header">
     <div>
         <h1>Estados<span class="contador-registros">@Model.Count() registros</span></h1>
         <p class="page-sub">Estados disponibles para solicitudes y préstamos</p>
     </div>
-    <a asp-action="Guardar" asp-controller="Estado" class="btn-marca text-decoration-none">Nuevo estado</a>
+    <button type="button" class="btn-marca" data-bs-toggle="modal" data-bs-target="#modalNuevoEstado">
+        Nuevo estado
+    </button>
 </div>
 
-@if (!Model.Any())
-{
-    <div class="estado-vacio">
-        <p>Aún no hay estados registrados.</p>
-        <a asp-action="Guardar" asp-controller="Estado" class="btn-marca text-decoration-none">Nuevo estado</a>
-    </div>
-}
-else
-{
-    <label for="txtBuscar" class="visually-hidden">Buscar por nombre</label>
-    <input type="search" id="txtBuscar" class="buscador-tabla" placeholder="Buscar por nombre" />
+<div id="estadoListadoContenido">
+    @if (!Model.Any())
+    {
+        <div class="estado-vacio">
+            <p>Aún no hay estados registrados.</p>
+            <button type="button" class="btn-marca" data-bs-toggle="modal" data-bs-target="#modalNuevoEstado">
+                Nuevo estado
+            </button>
+        </div>
+    }
+    else
+    {
+        <label for="txtBuscar" class="visually-hidden">Buscar por nombre</label>
+        <input type="search" id="txtBuscar" class="buscador-tabla" placeholder="Buscar por nombre" />
 
-    <div class="table-responsive-wrapper">
-        <table class="table tabla-registro tabla-paginada"
-               data-filas-por-pagina="5"
-               data-contenedor-paginacion="paginadorEstado"
-               data-etiqueta-info="infoEstado"
-               data-buscador-input="txtBuscar">
-            <thead>
-                <tr>
-                    <th>Id</th>
-                    <th>Nombre</th>
-                    <th>Aplica a cabecera de préstamo</th>
-                    <th class="col-acciones">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var modelo in Model)
-                {
+        <div class="table-responsive-wrapper">
+            <table class="table tabla-registro tabla-paginada"
+                   data-filas-por-pagina="5"
+                   data-contenedor-paginacion="paginadorEstado"
+                   data-etiqueta-info="infoEstado"
+                   data-buscador-input="txtBuscar">
+                <thead>
                     <tr>
-                        <td class="col-id">@modelo.Id</td>
-                        <td class="col-nombre">@modelo.Nombre</td>
-                        <td>@(modelo.bstAplicaParaCabecera ? "Sí" : "No")</td>
-                        <td class="col-acciones">
-                            <a asp-action="Editar" asp-controller="Estado" asp-route-id="@modelo.Id"
-                               class="accion-link" aria-label="Editar @modelo.Nombre">Editar</a>
-                            <a asp-action="Eliminar" asp-controller="Estado" asp-route-id="@modelo.Id"
-                               class="accion-link accion-link--peligro" aria-label="Eliminar @modelo.Nombre">Eliminar</a>
-                        </td>
+                        <th>Id</th>
+                        <th>Nombre</th>
+                        <th>Aplica a cabecera de préstamo</th>
+                        <th class="col-acciones">Acciones</th>
                     </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+                </thead>
+                <tbody>
+                    @foreach (var modelo in Model)
+                    {
+                        <tr>
+                            <td class="col-id">@modelo.Id</td>
+                            <td class="col-nombre">@modelo.Nombre</td>
+                            <td>@(modelo.bstAplicaParaCabecera ? "Sí" : "No")</td>
+                            <td class="col-acciones">
+                                <button type="button" class="accion-link btn btn-link p-0 text-decoration-none"
+                                        data-bs-toggle="modal" data-bs-target="#modalEditarEstado"
+                                        data-id="@modelo.Id" data-nombre="@modelo.Nombre" data-aplica="@modelo.bstAplicaParaCabecera"
+                                        aria-label="Editar @modelo.Nombre">
+                                    Editar
+                                </button>
+                                <button type="button" class="accion-link accion-link--peligro btn btn-link p-0 text-decoration-none"
+                                        data-bs-toggle="modal" data-bs-target="#modalEliminarEstado"
+                                        data-id="@modelo.Id" data-nombre="@modelo.Nombre" data-aplica="@modelo.bstAplicaParaCabecera"
+                                        aria-label="Eliminar @modelo.Nombre">
+                                    Eliminar
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
 
-    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3">
-        <div class="info-paginacion" id="infoEstado">Mostrando 0 - 0 de 0 registros</div>
-        <nav aria-label="Paginación de estados">
-            <ul class="pagination pagination-sm paginador-marca justify-content-center mb-0" id="paginadorEstado"></ul>
-        </nav>
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3">
+            <div class="info-paginacion" id="infoEstado">Mostrando 0 - 0 de 0 registros</div>
+            <nav aria-label="Paginación de estados">
+                <ul class="pagination pagination-sm paginador-marca justify-content-center mb-0" id="paginadorEstado"></ul>
+            </nav>
+        </div>
+    }
+</div>
+
+<div class="modal fade modal-marca" id="modalNuevoEstado" tabindex="-1" aria-labelledby="modalNuevoEstadoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalNuevoEstadoLabel">Nuevo estado</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form asp-action="Guardar" asp-controller="Estado" method="post" class="form-registro" id="formNuevoEstado">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="alert alert-danger d-none" id="errorNuevoEstado" role="alert"></div>
+                    <div class="campo">
+                        <label for="nuevoEstadoNombre">Nombre</label>
+                        <input id="nuevoEstadoNombre" name="Nombre" type="text" class="form-control" maxlength="100" required>
+                    </div>
+                    <div class="campo campo-check">
+                        <input type="hidden" name="bstAplicaParaCabecera" value="false" />
+                        <input id="nuevoEstadoAplica" name="bstAplicaParaCabecera" type="checkbox" value="true" class="form-check-input" />
+                        <label for="nuevoEstadoAplica">Aplica a cabecera de préstamo</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="accion-link" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-marca">Guardar</button>
+                </div>
+            </form>
+        </div>
     </div>
+</div>
+
+<div class="modal fade modal-marca" id="modalEditarEstado" tabindex="-1" aria-labelledby="modalEditarEstadoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalEditarEstadoLabel">Editar estado</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form asp-action="Editar" asp-controller="Estado" method="post" class="form-registro" id="formEditarEstado">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" id="editarEstadoId" />
+                <div class="modal-body">
+                    <div class="alert alert-danger d-none" id="errorEditarEstado" role="alert"></div>
+                    <div class="campo">
+                        <label for="editarEstadoNombre">Nombre</label>
+                        <input id="editarEstadoNombre" name="Nombre" type="text" class="form-control" maxlength="100" required>
+                    </div>
+                    <div class="campo campo-check">
+                        <input type="hidden" name="bstAplicaParaCabecera" value="false" />
+                        <input id="editarEstadoAplica" name="bstAplicaParaCabecera" type="checkbox" value="true" class="form-check-input" />
+                        <label for="editarEstadoAplica">Aplica a cabecera de préstamo</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="accion-link" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-marca">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade modal-marca" id="modalEliminarEstado" tabindex="-1" aria-labelledby="modalEliminarEstadoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalEliminarEstadoLabel">Eliminar estado</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form asp-action="Eliminar" asp-controller="Estado" method="post" class="form-registro" id="formEliminarEstado">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" id="eliminarEstadoId" />
+                <input type="hidden" name="Nombre" id="eliminarEstadoNombreHidden" />
+                <input type="hidden" name="bstAplicaParaCabecera" id="eliminarEstadoAplicaHidden" value="false" />
+                <div class="modal-body">
+                    <div class="alert alert-danger d-none" id="errorEliminarEstado" role="alert"></div>
+                    <div class="aviso-eliminar" role="alert">
+                        <p>¿Eliminar el estado <strong id="eliminarEstadoNombre"></strong>?</p>
+                        <p class="aviso-detalle">Esta acción no se puede deshacer.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="accion-link" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-peligro">Eliminar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/crud-modal-fetch.js"></script>
+    <script>
+        initCrudModalList({
+            messageContainerId: 'mensajesEstado',
+            listUrl: '@Url.Action("Listar", "Estado")',
+            listContainerId: 'estadoListadoContenido',
+            forms: [
+                { formId: 'formNuevoEstado', errorId: 'errorNuevoEstado' },
+                { formId: 'formEditarEstado', errorId: 'errorEditarEstado' },
+                { formId: 'formEliminarEstado', errorId: 'errorEliminarEstado' }
+            ],
+            modals: [
+                {
+                    modalId: 'modalNuevoEstado',
+                    errorId: 'errorNuevoEstado',
+                    resetFormId: 'formNuevoEstado',
+                    focusId: 'nuevoEstadoNombre'
+                },
+                {
+                    modalId: 'modalEditarEstado',
+                    errorId: 'errorEditarEstado',
+                    focusId: 'editarEstadoNombre',
+                    selectOnFocus: true,
+                    showMap: [
+                        { dataAttr: 'id', targetId: 'editarEstadoId', mode: 'value' },
+                        { dataAttr: 'nombre', targetId: 'editarEstadoNombre', mode: 'value' },
+                        { dataAttr: 'aplica', targetId: 'editarEstadoAplica', mode: 'boolStringToChecked' }
+                    ]
+                },
+                {
+                    modalId: 'modalEliminarEstado',
+                    errorId: 'errorEliminarEstado',
+                    showMap: [
+                        { dataAttr: 'id', targetId: 'eliminarEstadoId', mode: 'value' },
+                        { dataAttr: 'nombre', targetId: 'eliminarEstadoNombre', mode: 'text' },
+                        { dataAttr: 'nombre', targetId: 'eliminarEstadoNombreHidden', mode: 'value' },
+                        { dataAttr: 'aplica', targetId: 'eliminarEstadoAplicaHidden', mode: 'boolToValue' }
+                    ]
+                }
+            ]
+        });
+    </script>
 }

@@ -4,61 +4,213 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
+<div id="mensajesPersona">
+    @if (TempData["MensajeSuccess"] != null)
+    {
+        <div class="alert alert-success" role="alert">
+            @TempData["MensajeSuccess"]
+        </div>
+    }
+
+    @if (TempData["MensajeError"] != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @TempData["MensajeError"]
+        </div>
+    }
+</div>
+
 <div class="page-header">
     <div>
         <h1>Personas<span class="contador-registros">@Model.Count() registros</span></h1>
         <p class="page-sub">Personas registradas en FinanControl</p>
     </div>
-    <a asp-action="Guardar" asp-controller="Persona" class="btn-marca text-decoration-none">Nueva persona</a>
+    <button type="button" class="btn-marca" data-bs-toggle="modal" data-bs-target="#modalNuevaPersona">
+        Nueva persona
+    </button>
 </div>
 
-@if (!Model.Any())
-{
-    <div class="estado-vacio">
-        <p>Aún no hay personas registradas.</p>
-        <a asp-action="Guardar" asp-controller="Persona" class="btn-marca text-decoration-none">Nueva persona</a>
-    </div>
-}
-else
-{
-    <label for="txtBuscar" class="visually-hidden">Buscar por nombre</label>
-    <input type="search" id="txtBuscar" class="buscador-tabla" placeholder="Buscar por nombre" />
+<div id="personaListadoContenido">
+    @if (!Model.Any())
+    {
+        <div class="estado-vacio">
+            <p>Aún no hay personas registradas.</p>
+            <button type="button" class="btn-marca" data-bs-toggle="modal" data-bs-target="#modalNuevaPersona">
+                Nueva persona
+            </button>
+        </div>
+    }
+    else
+    {
+        <label for="txtBuscar" class="visually-hidden">Buscar por nombre</label>
+        <input type="search" id="txtBuscar" class="buscador-tabla" placeholder="Buscar por nombre" />
 
-    <div class="table-responsive-wrapper">
-        <table class="table tabla-registro tabla-paginada"
-               data-filas-por-pagina="5"
-               data-contenedor-paginacion="paginadorPersona"
-               data-etiqueta-info="infoPersona"
-               data-buscador-input="txtBuscar">
-            <thead>
-                <tr>
-                    <th>Id</th>
-                    <th>Nombre</th>
-                    <th class="col-acciones">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var modelo in Model)
-                {
+        <div class="table-responsive-wrapper">
+            <table class="table tabla-registro tabla-paginada"
+                   data-filas-por-pagina="5"
+                   data-contenedor-paginacion="paginadorPersona"
+                   data-etiqueta-info="infoPersona"
+                   data-buscador-input="txtBuscar">
+                <thead>
                     <tr>
-                        <td class="col-id">@modelo.Id</td>
-                        <td class="col-nombre">@modelo.Nombre</td>
-                        <td class="col-acciones">
-                            <a asp-action="Editar" asp-controller="Persona" asp-route-id="@modelo.Id"
-                               class="accion-link" aria-label="Editar a @modelo.Nombre">Editar</a>
-                            <a asp-action="Eliminar" asp-controller="Persona" asp-route-id="@modelo.Id"
-                               class="accion-link accion-link--peligro" aria-label="Eliminar a @modelo.Nombre">Eliminar</a>
-                        </td>
+                        <th>Id</th>
+                        <th>Nombre</th>
+                        <th class="col-acciones">Acciones</th>
                     </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+                </thead>
+                <tbody>
+                    @foreach (var modelo in Model)
+                    {
+                        <tr>
+                            <td class="col-id">@modelo.Id</td>
+                            <td class="col-nombre">@modelo.Nombre</td>
+                            <td class="col-acciones">
+                                <button type="button" class="accion-link btn btn-link p-0 text-decoration-none js-abrir-editar"
+                                        data-bs-toggle="modal" data-bs-target="#modalEditarPersona"
+                                        data-id="@modelo.Id" data-nombre="@modelo.Nombre"
+                                        aria-label="Editar a @modelo.Nombre">
+                                    Editar
+                                </button>
+                                <button type="button" class="accion-link accion-link--peligro btn btn-link p-0 text-decoration-none js-abrir-eliminar"
+                                        data-bs-toggle="modal" data-bs-target="#modalEliminarPersona"
+                                        data-id="@modelo.Id" data-nombre="@modelo.Nombre"
+                                        aria-label="Eliminar a @modelo.Nombre">
+                                    Eliminar
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
 
-    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3">
-        <div class="info-paginacion" id="infoPersona">Mostrando 0 - 0 de 0 registros</div>
-        <nav aria-label="Paginación de personas">
-            <ul class="pagination pagination-sm paginador-marca justify-content-center mb-0" id="paginadorPersona"></ul>
-        </nav>
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3">
+            <div class="info-paginacion" id="infoPersona">Mostrando 0 - 0 de 0 registros</div>
+            <nav aria-label="Paginación de personas">
+                <ul class="pagination pagination-sm paginador-marca justify-content-center mb-0" id="paginadorPersona"></ul>
+            </nav>
+        </div>
+    }
+</div>
+
+<div class="modal fade modal-marca" id="modalNuevaPersona" tabindex="-1" aria-labelledby="modalNuevaPersonaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalNuevaPersonaLabel">Nueva persona</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form asp-action="Guardar" asp-controller="Persona" method="post" class="form-registro" id="formNuevaPersona">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="alert alert-danger d-none" id="errorNuevaPersona" role="alert"></div>
+                    <div class="campo">
+                        <label for="nuevaPersonaNombre">Nombres y apellidos</label>
+                        <input id="nuevaPersonaNombre" name="Nombre" type="text" class="form-control" autocomplete="name" maxlength="100" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="accion-link" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-marca">Guardar</button>
+                </div>
+            </form>
+        </div>
     </div>
+</div>
+
+<div class="modal fade modal-marca" id="modalEditarPersona" tabindex="-1" aria-labelledby="modalEditarPersonaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalEditarPersonaLabel">Editar persona</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form asp-action="Editar" asp-controller="Persona" method="post" class="form-registro" id="formEditarPersona">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" id="editarPersonaId" />
+                <div class="modal-body">
+                    <div class="alert alert-danger d-none" id="errorEditarPersona" role="alert"></div>
+                    <div class="campo">
+                        <label for="editarPersonaNombre">Nombres y apellidos</label>
+                        <input id="editarPersonaNombre" name="Nombre" type="text" class="form-control" autocomplete="name" maxlength="100" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="accion-link" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-marca">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade modal-marca" id="modalEliminarPersona" tabindex="-1" aria-labelledby="modalEliminarPersonaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalEliminarPersonaLabel">Eliminar persona</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form asp-action="Eliminar" asp-controller="Persona" method="post" class="form-registro" id="formEliminarPersona">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" id="eliminarPersonaId" />
+                <input type="hidden" name="Nombre" id="eliminarPersonaNombreHidden" />
+                <div class="modal-body">
+                    <div class="alert alert-danger d-none" id="errorEliminarPersona" role="alert"></div>
+                    <div class="aviso-eliminar" role="alert">
+                        <p>¿Eliminar a <strong id="eliminarPersonaNombre"></strong>?</p>
+                        <p class="aviso-detalle">Esta acción no se puede deshacer.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="accion-link" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-peligro">Eliminar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/crud-modal-fetch.js"></script>
+    <script>
+        initCrudModalList({
+            messageContainerId: 'mensajesPersona',
+            listUrl: '@Url.Action("Listar", "Persona")',
+            listContainerId: 'personaListadoContenido',
+            forms: [
+                { formId: 'formNuevaPersona', errorId: 'errorNuevaPersona' },
+                { formId: 'formEditarPersona', errorId: 'errorEditarPersona' },
+                { formId: 'formEliminarPersona', errorId: 'errorEliminarPersona' }
+            ],
+            modals: [
+                {
+                    modalId: 'modalNuevaPersona',
+                    errorId: 'errorNuevaPersona',
+                    resetFormId: 'formNuevaPersona',
+                    focusId: 'nuevaPersonaNombre'
+                },
+                {
+                    modalId: 'modalEditarPersona',
+                    errorId: 'errorEditarPersona',
+                    focusId: 'editarPersonaNombre',
+                    selectOnFocus: true,
+                    showMap: [
+                        { dataAttr: 'id', targetId: 'editarPersonaId', mode: 'value' },
+                        { dataAttr: 'nombre', targetId: 'editarPersonaNombre', mode: 'value' }
+                    ]
+                },
+                {
+                    modalId: 'modalEliminarPersona',
+                    errorId: 'errorEliminarPersona',
+                    showMap: [
+                        { dataAttr: 'id', targetId: 'eliminarPersonaId', mode: 'value' },
+                        { dataAttr: 'nombre', targetId: 'eliminarPersonaNombre', mode: 'text' },
+                        { dataAttr: 'nombre', targetId: 'eliminarPersonaNombreHidden', mode: 'value' }
+                    ]
+                }
+            ]
+        });
+    </script>
 }

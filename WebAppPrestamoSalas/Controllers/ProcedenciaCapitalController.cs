@@ -24,15 +24,49 @@ namespace WebAppPrestamoSalas.Controllers
         {
             if (!ModelState.IsValid)
             {
+                if (EsSolicitudFetch())
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Verifique los datos ingresados.",
+                        errors = ObtenerErroresModelState()
+                    });
+                }
+
+                TempData["MensajeError"] = "Verifique los datos ingresados.";
                 return View(objeto);
             }
+
             var respuesta = _datos.Guardar(objeto);
             if (respuesta)
             {
+                TempData["MensajeSuccess"] = "Registro guardado correctamente.";
+
+                if (EsSolicitudFetch())
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        message = "Registro guardado correctamente.",
+                        redirectToUrl = Url.Action("Listar", "ProcedenciaCapital")
+                    });
+                }
+
                 return RedirectToAction("Listar");
             }
             else
             {
+                if (EsSolicitudFetch())
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "No se pudo guardar el registro."
+                    });
+                }
+
+                TempData["MensajeError"] = "No se pudo guardar el registro.";
                 return View(objeto);
             }
         }
@@ -41,7 +75,7 @@ namespace WebAppPrestamoSalas.Controllers
         public IActionResult Editar(int Id)
         {
             var oObjeto = _datos.Obtener(Id);
-            if (oObjeto == null) return NotFound();
+            if (oObjeto == null || oObjeto.Id == 0) return NotFound();
             return View(oObjeto);
         }
 
@@ -50,15 +84,49 @@ namespace WebAppPrestamoSalas.Controllers
         {
             if (!ModelState.IsValid)
             {
+                if (EsSolicitudFetch())
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Verifique los datos ingresados.",
+                        errors = ObtenerErroresModelState()
+                    });
+                }
+
+                TempData["MensajeError"] = "Verifique los datos ingresados.";
                 return View(objeto);
             }
+
             var respuesta = _datos.Editar(objeto);
             if (respuesta)
             {
+                TempData["MensajeSuccess"] = "Registro actualizado correctamente.";
+
+                if (EsSolicitudFetch())
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        message = "Registro actualizado correctamente.",
+                        redirectToUrl = Url.Action("Listar", "ProcedenciaCapital")
+                    });
+                }
+
                 return RedirectToAction("Listar");
             }
             else
             {
+                if (EsSolicitudFetch())
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "No se pudo actualizar el registro."
+                    });
+                }
+
+                TempData["MensajeError"] = "No se pudo actualizar el registro.";
                 return View(objeto);
             }
         }
@@ -67,22 +135,72 @@ namespace WebAppPrestamoSalas.Controllers
         public IActionResult Eliminar(int Id)
         {
             var oObjeto = _datos.Obtener(Id);
-            if (oObjeto == null) return NotFound();
+            if (oObjeto == null || oObjeto.Id == 0) return NotFound();
             return View(oObjeto);
         }
 
         [HttpPost]
         public IActionResult Eliminar(ProcedenciaCapitalModel objeto)
         {
+            if (objeto.Id <= 0)
+            {
+                if (EsSolicitudFetch())
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Registro no válido para eliminar."
+                    });
+                }
+
+                TempData["MensajeError"] = "Registro no válido para eliminar.";
+                return View(objeto);
+            }
+
             var respuesta = _datos.Eliminar(objeto.Id);
             if (respuesta)
             {
+                TempData["MensajeSuccess"] = "Registro eliminado correctamente.";
+
+                if (EsSolicitudFetch())
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        message = "Registro eliminado correctamente.",
+                        redirectToUrl = Url.Action("Listar", "ProcedenciaCapital")
+                    });
+                }
+
                 return RedirectToAction("Listar");
             }
             else
             {
+                if (EsSolicitudFetch())
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "No se pudo eliminar el registro."
+                    });
+                }
+
+                TempData["MensajeError"] = "No se pudo eliminar el registro.";
                 return View(objeto);
             }
+        }
+
+        private bool EsSolicitudFetch()
+        {
+            return string.Equals(Request.Headers["X-Requested-With"], "Fetch", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private List<string> ObtenerErroresModelState()
+        {
+            return ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage) ? "Dato inválido." : e.ErrorMessage)
+                .ToList();
         }
     }
 }

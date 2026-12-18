@@ -4,61 +4,209 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
+<div id="mensajesProcedenciaCapital">
+    @if (TempData["MensajeSuccess"] != null)
+    {
+        <div class="alert alert-success" role="alert">@TempData["MensajeSuccess"]</div>
+    }
+
+    @if (TempData["MensajeError"] != null)
+    {
+        <div class="alert alert-danger" role="alert">@TempData["MensajeError"]</div>
+    }
+</div>
+
 <div class="page-header">
     <div>
         <h1>Procedencia de capital<span class="contador-registros">@Model.Count() registros</span></h1>
         <p class="page-sub">Origen de los fondos que se prestan</p>
     </div>
-    <a asp-action="Guardar" asp-controller="ProcedenciaCapital" class="btn-marca text-decoration-none">Nueva procedencia</a>
+    <button type="button" class="btn-marca" data-bs-toggle="modal" data-bs-target="#modalNuevaProcedenciaCapital">
+        Nueva procedencia
+    </button>
 </div>
 
-@if (!Model.Any())
-{
-    <div class="estado-vacio">
-        <p>Aún no hay procedencias de capital registradas.</p>
-        <a asp-action="Guardar" asp-controller="ProcedenciaCapital" class="btn-marca text-decoration-none">Nueva procedencia</a>
-    </div>
-}
-else
-{
-    <label for="txtBuscar" class="visually-hidden">Buscar por nombre</label>
-    <input type="search" id="txtBuscar" class="buscador-tabla" placeholder="Buscar por nombre" />
+<div id="procedenciaCapitalListadoContenido">
+    @if (!Model.Any())
+    {
+        <div class="estado-vacio">
+            <p>Aún no hay procedencias de capital registradas.</p>
+            <button type="button" class="btn-marca" data-bs-toggle="modal" data-bs-target="#modalNuevaProcedenciaCapital">
+                Nueva procedencia
+            </button>
+        </div>
+    }
+    else
+    {
+        <label for="txtBuscar" class="visually-hidden">Buscar por nombre</label>
+        <input type="search" id="txtBuscar" class="buscador-tabla" placeholder="Buscar por nombre" />
 
-    <div class="table-responsive-wrapper">
-        <table class="table tabla-registro tabla-paginada"
-               data-filas-por-pagina="5"
-               data-contenedor-paginacion="paginadorProcedenciaCapital"
-               data-etiqueta-info="infoProcedenciaCapital"
-               data-buscador-input="txtBuscar">
-            <thead>
-                <tr>
-                    <th>Id</th>
-                    <th>Nombre</th>
-                    <th class="col-acciones">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var modelo in Model)
-                {
+        <div class="table-responsive-wrapper">
+            <table class="table tabla-registro tabla-paginada"
+                   data-filas-por-pagina="5"
+                   data-contenedor-paginacion="paginadorProcedenciaCapital"
+                   data-etiqueta-info="infoProcedenciaCapital"
+                   data-buscador-input="txtBuscar">
+                <thead>
                     <tr>
-                        <td class="col-id">@modelo.Id</td>
-                        <td class="col-nombre">@modelo.Nombre</td>
-                        <td class="col-acciones">
-                            <a asp-action="Editar" asp-controller="ProcedenciaCapital" asp-route-id="@modelo.Id"
-                               class="accion-link" aria-label="Editar @modelo.Nombre">Editar</a>
-                            <a asp-action="Eliminar" asp-controller="ProcedenciaCapital" asp-route-id="@modelo.Id"
-                               class="accion-link accion-link--peligro" aria-label="Eliminar @modelo.Nombre">Eliminar</a>
-                        </td>
+                        <th>Id</th>
+                        <th>Nombre</th>
+                        <th class="col-acciones">Acciones</th>
                     </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+                </thead>
+                <tbody>
+                    @foreach (var modelo in Model)
+                    {
+                        <tr>
+                            <td class="col-id">@modelo.Id</td>
+                            <td class="col-nombre">@modelo.Nombre</td>
+                            <td class="col-acciones">
+                                <button type="button" class="accion-link btn btn-link p-0 text-decoration-none"
+                                        data-bs-toggle="modal" data-bs-target="#modalEditarProcedenciaCapital"
+                                        data-id="@modelo.Id" data-nombre="@modelo.Nombre"
+                                        aria-label="Editar @modelo.Nombre">
+                                    Editar
+                                </button>
+                                <button type="button" class="accion-link accion-link--peligro btn btn-link p-0 text-decoration-none"
+                                        data-bs-toggle="modal" data-bs-target="#modalEliminarProcedenciaCapital"
+                                        data-id="@modelo.Id" data-nombre="@modelo.Nombre"
+                                        aria-label="Eliminar @modelo.Nombre">
+                                    Eliminar
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
 
-    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3">
-        <div class="info-paginacion" id="infoProcedenciaCapital">Mostrando 0 - 0 de 0 registros</div>
-        <nav aria-label="Paginación de procedencias de capital">
-            <ul class="pagination pagination-sm paginador-marca justify-content-center mb-0" id="paginadorProcedenciaCapital"></ul>
-        </nav>
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3">
+            <div class="info-paginacion" id="infoProcedenciaCapital">Mostrando 0 - 0 de 0 registros</div>
+            <nav aria-label="Paginación de procedencias de capital">
+                <ul class="pagination pagination-sm paginador-marca justify-content-center mb-0" id="paginadorProcedenciaCapital"></ul>
+            </nav>
+        </div>
+    }
+</div>
+
+<div class="modal fade modal-marca" id="modalNuevaProcedenciaCapital" tabindex="-1" aria-labelledby="modalNuevaProcedenciaCapitalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalNuevaProcedenciaCapitalLabel">Nueva procedencia</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form asp-action="Guardar" asp-controller="ProcedenciaCapital" method="post" class="form-registro" id="formNuevaProcedenciaCapital">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="alert alert-danger d-none" id="errorNuevaProcedenciaCapital" role="alert"></div>
+                    <div class="campo">
+                        <label for="nuevaProcedenciaCapitalNombre">Nombre</label>
+                        <input id="nuevaProcedenciaCapitalNombre" name="Nombre" type="text" class="form-control" maxlength="100" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="accion-link" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-marca">Guardar</button>
+                </div>
+            </form>
+        </div>
     </div>
+</div>
+
+<div class="modal fade modal-marca" id="modalEditarProcedenciaCapital" tabindex="-1" aria-labelledby="modalEditarProcedenciaCapitalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalEditarProcedenciaCapitalLabel">Editar procedencia</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form asp-action="Editar" asp-controller="ProcedenciaCapital" method="post" class="form-registro" id="formEditarProcedenciaCapital">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" id="editarProcedenciaCapitalId" />
+                <div class="modal-body">
+                    <div class="alert alert-danger d-none" id="errorEditarProcedenciaCapital" role="alert"></div>
+                    <div class="campo">
+                        <label for="editarProcedenciaCapitalNombre">Nombre</label>
+                        <input id="editarProcedenciaCapitalNombre" name="Nombre" type="text" class="form-control" maxlength="100" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="accion-link" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-marca">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade modal-marca" id="modalEliminarProcedenciaCapital" tabindex="-1" aria-labelledby="modalEliminarProcedenciaCapitalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalEliminarProcedenciaCapitalLabel">Eliminar procedencia</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form asp-action="Eliminar" asp-controller="ProcedenciaCapital" method="post" class="form-registro" id="formEliminarProcedenciaCapital">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" id="eliminarProcedenciaCapitalId" />
+                <input type="hidden" name="Nombre" id="eliminarProcedenciaCapitalNombreHidden" />
+                <div class="modal-body">
+                    <div class="alert alert-danger d-none" id="errorEliminarProcedenciaCapital" role="alert"></div>
+                    <div class="aviso-eliminar" role="alert">
+                        <p>¿Eliminar la procedencia <strong id="eliminarProcedenciaCapitalNombre"></strong>?</p>
+                        <p class="aviso-detalle">Esta acción no se puede deshacer.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="accion-link" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn-peligro">Eliminar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/crud-modal-fetch.js"></script>
+    <script>
+        initCrudModalList({
+            messageContainerId: 'mensajesProcedenciaCapital',
+            listUrl: '@Url.Action("Listar", "ProcedenciaCapital")',
+            listContainerId: 'procedenciaCapitalListadoContenido',
+            forms: [
+                { formId: 'formNuevaProcedenciaCapital', errorId: 'errorNuevaProcedenciaCapital' },
+                { formId: 'formEditarProcedenciaCapital', errorId: 'errorEditarProcedenciaCapital' },
+                { formId: 'formEliminarProcedenciaCapital', errorId: 'errorEliminarProcedenciaCapital' }
+            ],
+            modals: [
+                {
+                    modalId: 'modalNuevaProcedenciaCapital',
+                    errorId: 'errorNuevaProcedenciaCapital',
+                    resetFormId: 'formNuevaProcedenciaCapital',
+                    focusId: 'nuevaProcedenciaCapitalNombre'
+                },
+                {
+                    modalId: 'modalEditarProcedenciaCapital',
+                    errorId: 'errorEditarProcedenciaCapital',
+                    focusId: 'editarProcedenciaCapitalNombre',
+                    selectOnFocus: true,
+                    showMap: [
+                        { dataAttr: 'id', targetId: 'editarProcedenciaCapitalId', mode: 'value' },
+                        { dataAttr: 'nombre', targetId: 'editarProcedenciaCapitalNombre', mode: 'value' }
+                    ]
+                },
+                {
+                    modalId: 'modalEliminarProcedenciaCapital',
+                    errorId: 'errorEliminarProcedenciaCapital',
+                    showMap: [
+                        { dataAttr: 'id', targetId: 'eliminarProcedenciaCapitalId', mode: 'value' },
+                        { dataAttr: 'nombre', targetId: 'eliminarProcedenciaCapitalNombre', mode: 'text' },
+                        { dataAttr: 'nombre', targetId: 'eliminarProcedenciaCapitalNombreHidden', mode: 'value' }
+                    ]
+                }
+            ]
+        });
+    </script>
 }
